@@ -1,0 +1,80 @@
+groups:
+  - name: quality_ai_copilot
+    interval: 30s
+    rules:
+      # API availability
+      - alert: APIHighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Quality AI API high error rate"
+          description: "5xx error rate is above 5% for 5 minutes"
+
+      - alert: APISlowResponses
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Quality AI API slow response"
+          description: "P95 latency exceeds 2 seconds"
+
+      - alert: APIDown
+        expr: up{job="quality-ai-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Quality AI API is down"
+          description: "API service has been unreachable for 2 minutes"
+
+      # RCA Orchestrator
+      - alert: RCAHighFailureRate
+        expr: rate(orchestrator_runs_total{orchestrator="rca",status="error"}[10m]) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RCA orchestrator high failure rate"
+          description: "RCA analysis failure rate above 10%"
+
+      - alert: RCAHighLatency
+        expr: histogram_quantile(0.95, rate(orchestrator_latency_seconds_bucket{orchestrator="rca"}[10m])) > 30
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RCA analysis is slow"
+          description: "P95 RCA analysis taking more than 30 seconds"
+
+      # Token cost
+      - alert: HighTokenCost
+        expr: rate(token_cost_usd_total[1h]) > 5
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "High AI token cost"
+          description: "Token cost exceeding $5/hour"
+
+      # Worker health
+      - alert: WorkerDown
+        expr: up{job="quality-ai-worker"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Celery worker is down"
+          description: "At least one Celery worker has been down for 5 minutes"
+
+      # Database connections
+      - alert: HighDBConnections
+        expr: pg_stat_activity_count > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connections"
+          description: "PostgreSQL has more than 80 active connections"

@@ -1,0 +1,158 @@
+{
+  "title": "Tenant Isolation Penetration Test Report",
+  "generated_at": "2026-05-27T02:18:02.647962+00:00",
+  "total_tests": 21,
+  "passed": 21,
+  "failed": 0,
+  "leakage_events": 0,
+  "pass_rate_pct": 100.0,
+  "results": [
+    {
+      "layer": "L1-PostgreSQL",
+      "test_name": "UoW binds factory_id",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L1-PostgreSQL",
+      "test_name": "Query builder includes factory_id",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L1-PostgreSQL",
+      "test_name": "Cannot remove factory_id filter",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L1-PostgreSQL",
+      "test_name": "Parameterized query prevents injection",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L2-Neo4j",
+      "test_name": "Cypher query includes factory constraint",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L2-Neo4j",
+      "test_name": "Cross-factory traversal blocked",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L2-Neo4j",
+      "test_name": "Parameter binding prevents injection",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L3-Milvus",
+      "test_name": "Vector search uses factory filter",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L3-Milvus",
+      "test_name": "Partition key isolation",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L3-Milvus",
+      "test_name": "No cross-partition search",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L4-Redis",
+      "test_name": "Cache key includes factory prefix",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L4-Redis",
+      "test_name": "Cache scan scoped by factory",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L4-Redis",
+      "test_name": "Cache invalidation scoped by factory",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L4-Redis",
+      "test_name": "Cache key cannot drop prefix",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L5-SSE",
+      "test_name": "SSE connection scoped to factory",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L5-SSE",
+      "test_name": "Events never cross factories",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L5-SSE",
+      "test_name": "Stream metadata includes factory_id",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "L5-SSE",
+      "test_name": "Multiplexed streams isolated",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "Cross-Layer",
+      "test_name": "All layers use same factory_id",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "Cross-Layer",
+      "test_name": "Cross-factory enumeration blocked",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    },
+    {
+      "layer": "Cross-Layer",
+      "test_name": "factory_id immutable in session",
+      "passed": true,
+      "leakage_detected": false,
+      "details": ""
+    }
+  ]
+}

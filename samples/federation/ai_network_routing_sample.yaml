@@ -1,0 +1,90 @@
+# AI Capability Network Routing Sample
+# Example multi-vendor AI network configuration
+
+ai_network:
+  report_id: "AIN-sample-001"
+  version: "1.0.0"
+
+  routes:
+    - model: "claude-opus-4-7"
+      vendor: "anthropic"
+      capability: "reasoning"
+      priority: 10
+      cost_per_1k: 0.015
+      avg_latency_ms: 1200
+      region: "us-east-1"
+
+    - model: "claude-sonnet-4-6"
+      vendor: "anthropic"
+      capability: "chat"
+      priority: 8
+      cost_per_1k: 0.003
+      avg_latency_ms: 400
+      region: "us-east-1"
+
+    - model: "gpt-5"
+      vendor: "openai"
+      capability: "code"
+      priority: 7
+      cost_per_1k: 0.010
+      avg_latency_ms: 800
+      region: "us-east-1"
+
+    - model: "gemini-2.5-pro"
+      vendor: "google"
+      capability: "vision"
+      priority: 6
+      cost_per_1k: 0.005
+      avg_latency_ms: 600
+      region: "eu-west-1"
+
+  vendor_configs:
+    - vendors: ["anthropic", "openai", "google"]
+      primary: "anthropic"
+      fallback_order: ["openai", "google"]
+      strategy: "capability_weighted"
+      max_concurrent: 3
+
+  selections:
+    - workload_type: "code_gen"
+      available_models:
+        - model: "claude-opus-4-7"
+          vendor: "anthropic"
+        - model: "gpt-5"
+          vendor: "openai"
+
+  regional_fallbacks:
+    - primary_region: "us-east-1"
+      primary_vendor: "anthropic"
+      fallback_region: "eu-west-1"
+      fallback_vendor: "google"
+
+  vendor_capabilities:
+    - vendor: "anthropic"
+      capabilities:
+        reasoning: 0.95
+        code_gen: 0.92
+        chat: 0.90
+    - vendor: "openai"
+      capabilities:
+        code_gen: 0.88
+        chat: 0.87
+        vision: 0.85
+    - vendor: "google"
+      capabilities:
+        vision: 0.95
+        translation: 0.90
+        chat: 0.82
+
+  orchestration_requests:
+    - requirement: "Analyze complex legal document"
+      capability: "reasoning"
+    - requirement: "Generate architecture diagrams"
+      capability: "vision"
+
+  explanations:
+    - route_id: "route-001"
+      factors:
+        latency: 0.3
+        cost: 0.2
+        capability: 0.5

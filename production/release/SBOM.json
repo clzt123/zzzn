@@ -1,0 +1,339 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.4.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "name": "quality-ai-copilot",
+      "version": "1.0.0-RC1",
+      "type": "application",
+      "description": "Foxconn Process Quality AI Copilot Platform"
+    },
+    "timestamp": "2026-05-27T00:00:00Z"
+  },
+  "components": [
+    {
+      "group": "python",
+      "name": "fastapi",
+      "version": ">=0.111.0",
+      "purl": "pkg:pypi/fastapi@0.111.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "uvicorn",
+      "version": ">=0.30.0",
+      "purl": "pkg:pypi/uvicorn@0.30.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "sqlalchemy",
+      "version": ">=2.0.30",
+      "purl": "pkg:pypi/sqlalchemy@2.0.30",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "asyncpg",
+      "version": ">=0.29.0",
+      "purl": "pkg:pypi/asyncpg@0.29.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "alembic",
+      "version": ">=1.13.0",
+      "purl": "pkg:pypi/alembic@1.13.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "neo4j",
+      "version": ">=5.20.0",
+      "purl": "pkg:pypi/neo4j@5.20.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "pymilvus",
+      "version": ">=2.4.0",
+      "purl": "pkg:pypi/pymilvus@2.4.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "langchain",
+      "version": ">=0.2.0",
+      "purl": "pkg:pypi/langchain@0.2.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "langgraph",
+      "version": ">=0.1.0",
+      "purl": "pkg:pypi/langgraph@0.1.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "langchain-openai",
+      "version": ">=0.1.0",
+      "purl": "pkg:pypi/langchain-openai@0.1.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "pydantic",
+      "version": ">=2.7.0",
+      "purl": "pkg:pypi/pydantic@2.7.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "pydantic-settings",
+      "version": ">=2.3.0",
+      "purl": "pkg:pypi/pydantic-settings@2.3.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "celery",
+      "version": ">=5.3.0",
+      "purl": "pkg:pypi/celery@5.3.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "redis",
+      "version": ">=5.0.0",
+      "purl": "pkg:pypi/redis@5.0.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "python-jose",
+      "version": ">=3.3.0",
+      "purl": "pkg:pypi/python-jose@3.3.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "passlib",
+      "version": ">=1.7.4",
+      "purl": "pkg:pypi/passlib@1.7.4",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "httpx",
+      "version": ">=0.27.0",
+      "purl": "pkg:pypi/httpx@0.27.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "sentence-transformers",
+      "version": ">=3.0.0",
+      "purl": "pkg:pypi/sentence-transformers@3.0.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "FlagEmbedding",
+      "version": ">=1.2.0",
+      "purl": "pkg:pypi/FlagEmbedding@1.2.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "python-multipart",
+      "version": ">=0.0.9",
+      "purl": "pkg:pypi/python-multipart@0.0.9",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "opentelemetry-api",
+      "version": ">=1.24.0",
+      "purl": "pkg:pypi/opentelemetry-api@1.24.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "opentelemetry-sdk",
+      "version": ">=1.24.0",
+      "purl": "pkg:pypi/opentelemetry-sdk@1.24.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "opentelemetry-instrumentation-fastapi",
+      "version": ">=0.45b0",
+      "purl": "pkg:pypi/opentelemetry-instrumentation-fastapi@0.45b0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "structlog",
+      "version": ">=24.0.0",
+      "purl": "pkg:pypi/structlog@24.0.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "pyyaml",
+      "version": ">=6.0",
+      "purl": "pkg:pypi/pyyaml@6.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "jinja2",
+      "version": ">=3.1.0",
+      "purl": "pkg:pypi/jinja2@3.1.0",
+      "type": "library"
+    },
+    {
+      "group": "python",
+      "name": "tenacity",
+      "version": ">=8.3.0",
+      "purl": "pkg:pypi/tenacity@8.3.0",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "next",
+      "version": "14.2.29",
+      "purl": "pkg:npm/next@14.2.29",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "react",
+      "version": "^18.3.1",
+      "purl": "pkg:npm/react@18.3.1",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "@tanstack/react-query",
+      "version": "^5.51.0",
+      "purl": "pkg:npm/@tanstack/react-query@5.51.0",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "zustand",
+      "version": "^4.5.4",
+      "purl": "pkg:npm/zustand@4.5.4",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "recharts",
+      "version": "^2.12.7",
+      "purl": "pkg:npm/recharts@2.12.7",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "lucide-react",
+      "version": "^0.400.0",
+      "purl": "pkg:npm/lucide-react@0.400.0",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "tailwindcss",
+      "version": "^3.4.4",
+      "purl": "pkg:npm/tailwindcss@3.4.4",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "zod",
+      "version": "^3.23.8",
+      "purl": "pkg:npm/zod@3.23.8",
+      "type": "library"
+    },
+    {
+      "group": "npm",
+      "name": "openapi-typescript",
+      "version": "^6.7.6",
+      "purl": "pkg:npm/openapi-typescript@6.7.6",
+      "type": "library"
+    },
+    {
+      "group": "docker",
+      "name": "python",
+      "version": "3.11-slim",
+      "purl": "pkg:docker/python@3.11-slim",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "node",
+      "version": "18-alpine",
+      "purl": "pkg:docker/node@18-alpine",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "postgres",
+      "version": "15-alpine",
+      "purl": "pkg:docker/postgres@15-alpine",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "neo4j",
+      "version": "5-community",
+      "purl": "pkg:docker/neo4j@5-community",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "milvus",
+      "version": "v2.4.0",
+      "purl": "pkg:docker/milvusdb/milvus@v2.4.0",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "redis",
+      "version": "7-alpine",
+      "purl": "pkg:docker/redis@7-alpine",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "nginx",
+      "version": "alpine",
+      "purl": "pkg:docker/nginx@alpine",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "prometheus",
+      "version": "v2.47.0",
+      "purl": "pkg:docker/prom/prometheus@v2.47.0",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "grafana",
+      "version": "10.1.0",
+      "purl": "pkg:docker/grafana/grafana@10.1.0",
+      "type": "container"
+    },
+    {
+      "group": "docker",
+      "name": "jaeger",
+      "version": "1.50",
+      "purl": "pkg:docker/jaegertracing/all-in-one@1.50",
+      "type": "container"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+# Governance Mesh Federation Sample
+# Example global governance mesh configuration across regions
+
+governance_mesh:
+  report_id: "GM-sample-001"
+  version: "1.0.0"
+
+  policies:
+    - policy_id: "POL-SCHEMA-001"
+      policy_name: "Schema Enforcement Standard"
+      policy_type: "schema"
+      source_region: "us-east-1"
+      content:
+        validation_mode: "strict"
+        allow_untyped: false
+        required_fields: ["schema_version", "doc_type"]
+      target_regions: ["eu-west-1", "ap-southeast-1"]
+      version: 5
+      signed: true
+      active: true
+
+    - policy_id: "POL-SEC-002"
+      policy_name: "Security Audit Policy"
+      policy_type: "security"
+      source_region: "eu-west-1"
+      content:
+        audit_frequency_hours: 24
+        scan_types: ["schema_injection", "auth_bypass", "secret_exposure"]
+        alert_on_finding: true
+      target_regions: ["us-east-1", "ap-southeast-1"]
+      version: 3
+      signed: true
+      active: true
+
+    - policy_id: "POL-QUAL-003"
+      policy_name: "Quality Gate Policy"
+      policy_type: "quality"
+      source_region: "us-east-1"
+      content:
+        min_compliance_pct: 95.0
+        max_latency_ms: 500
+        auto_rollback: true
+      target_regions: ["eu-west-1", "ap-southeast-1"]
+      version: 2
+      active: true
+
+  validations:
+    - region_id: "us-east-1"
+      policy_id: "POL-SCHEMA-001"
+      compliance_data:
+        violations: []
+        exempt: false
+
+    - region_id: "eu-west-1"
+      policy_id: "POL-SCHEMA-001"
+      compliance_data:
+        violations: ["missing_schema_version in 3 payloads"]
+        exempt: false
+
+    - region_id: "ap-southeast-1"
+      policy_id: "POL-SCHEMA-001"
+      compliance_data:
+        violations: []
+        exempt: false
+
+    - region_id: "ap-southeast-1"
+      policy_id: "POL-SEC-002"
+      compliance_data:
+        violations: ["secret_exposure_scanner_failing", "missing_auth_config", "stale_certificates", "unencrypted_channel"]
+        exempt: false
+
+  audits:
+    - regions: ["us-east-1", "eu-west-1", "ap-southeast-1"]
+      policies: ["POL-SCHEMA-001", "POL-SEC-002", "POL-QUAL-003"]
+
+  drifts:
+    - region_a: "us-east-1"
+      region_b: "eu-west-1"
+      policy_id: "POL-SCHEMA-001"
+      versions_a:
+        version: 5
+        content_hash: "abc123def"
+      versions_b:
+        version: 4
+        content_hash: "abc122def"
+
+    - region_a: "us-east-1"
+      region_b: "ap-southeast-1"
+      policy_id: "POL-SEC-002"
+      versions_a:
+        version: 3
+        content_hash: "sec-hash-001"
+      versions_b:
+        version: 3
+        content_hash: "sec-hash-002"
+
+  conflicts:
+    - policy_id: "POL-SCHEMA-001"
+      regions: ["us-east-1", "eu-west-1", "ap-southeast-1"]
+      policy_versions:
+        us-east-1: 5
+        eu-west-1: 4
+        ap-southeast-1: 3
+
+  workflows:
+    - policy_id: "POL-QUAL-003"
+      required_approvals: 2
+      approvers: ["alice@org.com", "bob@org.com", "carol@org.com"]
+      approve_by: ["alice@org.com"]
+      reject_by: []
+
+    - policy_id: "POL-SEC-002"
+      required_approvals: 3
+      approvers: ["alice@org.com", "bob@org.com", "carol@org.com", "dave@org.com"]
+      approve_by: ["alice@org.com", "bob@org.com", "carol@org.com"]
+      reject_by: []
+
+  manifests:
+    - region_id: "us-east-1"
+      policy_ids: ["POL-SCHEMA-001", "POL-SEC-002", "POL-QUAL-003"]
+      signatory: "us-east-1-governance@org.com"
+
+    - region_id: "eu-west-1"
+      policy_ids: ["POL-SCHEMA-001", "POL-SEC-002"]
+      signatory: "eu-west-1-governance@org.com"
+
+  lineages:
+    - policy_id: "POL-SCHEMA-001"
+      action: "created"
+      region: "us-east-1"
+      content_hash: "hash-genesis-001"
+      previous_hash: ""
+
+    - policy_id: "POL-SCHEMA-001"
+      action: "propagated"
+      region: "eu-west-1"
+      content_hash: "hash-propagate-002"
+      previous_hash: "hash-genesis-001"
+
+    - policy_id: "POL-SCHEMA-001"
+      action: "updated"
+      region: "us-east-1"
+      content_hash: "hash-update-003"
+      previous_hash: "hash-propagate-002"
+
+    - policy_id: "POL-SEC-002"
+      action: "created"
+      region: "eu-west-1"
+      content_hash: "hash-sec-genesis-001"
+      previous_hash: ""

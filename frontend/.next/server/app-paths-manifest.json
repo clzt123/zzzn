@@ -1,0 +1,11 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/copilot/page": "app/copilot/page.js",
+  "/rca/page": "app/rca/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/page": "app/page.js",
+  "/login/page": "app/login/page.js",
+  "/risk/page": "app/risk/page.js",
+  "/report/page": "app/report/page.js",
+  "/trace/page": "app/trace/page.js"
+}

@@ -1,0 +1,24 @@
+# Dockerfile for Celery Worker
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir celery[redis]
+
+COPY apps/worker/ apps/worker/
+COPY common/ common/
+COPY configs/ configs/
+COPY domain/ domain/
+COPY models/ models/
+COPY repositories/ repositories/
+COPY services/ services/
+
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD celery -A apps.worker.celery_app inspect ping -d celery@$HOSTNAME || exit 1
+
+CMD ["celery", "-A", "apps.worker.celery_app", "worker", "--loglevel=info", "--concurrency=4"]

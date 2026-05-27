@@ -1,0 +1,85 @@
+{
+  "manifest": {
+    "release": "v1.0.0-RC1",
+    "date": "2026-05-27",
+    "status": "STAGING_VALIDATED",
+    "total_files": 162,
+    "total_tests": 620,
+    "tests_passed": 620,
+    "tests_failed": 0
+  },
+  "versions": {
+    "backend": "v1.0.0",
+    "frontend": "v1.0.0",
+    "schema": "v1.0.0",
+    "sse_events": "v1",
+    "prompts": "v1.0.0",
+    "mes_adapters": "v1.0.0"
+  },
+  "schema_files": [
+    {"path": "schemas/__init__.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/common.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/auth.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/rca.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/risk.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/trace.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/report.py", "version": "1.0.0", "frozen": true},
+    {"path": "schemas/copilot.py", "version": "1.0.0", "frozen": true}
+  ],
+  "sse_events": [
+    {"type": "copilot.delta.v1", "direction": "server→client", "payload_schema": "DeltaEvent"},
+    {"type": "tool_call.v1", "direction": "server→client", "payload_schema": "ToolCallEvent"},
+    {"type": "tool_result.v1", "direction": "server→client", "payload_schema": "ToolResultEvent"},
+    {"type": "orchestrator.done.v1", "direction": "server→client", "payload_schema": "DoneEvent"},
+    {"type": "orchestrator.error.v1", "direction": "server→client", "payload_schema": "ErrorEvent"}
+  ],
+  "mes_adapters": [
+    {"name": "foxconn", "path": "adapters/mes/foxconn/adapter.py", "methods": 11, "status": "real"},
+    {"name": "dispatch", "path": "adapters/mes/dispatch/adapter.py", "methods": 11, "status": "stub"},
+    {"name": "mock", "path": "adapters/mes/mock/adapter.py", "methods": 11, "status": "development"}
+  ],
+  "guardrails": [
+    {"name": "InputGuard", "patterns": 26, "risk_coverage": ["prompt_injection", "jailbreak", "tool_override", "tenant_escape"]},
+    {"name": "OutputGuard", "patterns": 16, "risk_coverage": ["line_stop", "fake_citation", "unsafe_capa", "review_bypass"]},
+    {"name": "HallucinationDetector", "indicators": 12, "risk_coverage": ["citation", "authority", "benchmark", "statistical"]}
+  ],
+  "docker_images": {
+    "api": {"dockerfile": "infra/docker/Dockerfile.api", "base": "python:3.11-slim"},
+    "worker": {"dockerfile": "infra/docker/Dockerfile.worker", "base": "python:3.11-slim"},
+    "embedding": {"dockerfile": "infra/docker/Dockerfile.embedding", "base": "python:3.11-slim"},
+    "frontend": {"dockerfile": "infra/docker/Dockerfile.frontend", "base": "node:18-alpine"},
+    "nginx": {"image": "nginx:alpine"},
+    "postgres": {"image": "postgres:15-alpine"},
+    "neo4j": {"image": "neo4j:5-community"},
+    "milvus": {"image": "milvusdb/milvus:v2.4.0"},
+    "redis": {"image": "redis:7-alpine"},
+    "prometheus": {"image": "prom/prometheus:v2.47.0"},
+    "grafana": {"image": "grafana/grafana:10.1.0"},
+    "jaeger": {"image": "jaegertracing/all-in-one:1.50"},
+    "loki": {"image": "grafana/loki:2.9.0"},
+    "otel-collector": {"image": "otel/opentelemetry-collector-contrib:0.86.0"}
+  },
+  "production_files": [
+    "production/benchmarking/benchmark_suite.py",
+    "production/benchmarking/baseline-report.md",
+    "production/validation/reports/final-production-readiness-report.json",
+    "production/validation/reports/security-red-team-report.json",
+    "production/validation/reports/chaos-resilience-report.json",
+    "production/validation/reports/tenant-isolation-report.json",
+    "production/validation/reports/production-benchmark-report.json",
+    "production/staging/docker-compose.staging.yml",
+    "production/staging/nginx/nginx.conf",
+    "production/staging/secrets-template/.env.staging.template",
+    "production/staging/mes-validation-report.md",
+    "production/staging/load-test/k6-staging-config.js",
+    "production/staging/load-test-report.md",
+    "production/staging/observability-audit-report.md",
+    "production/release-audit/rc1-audit.md",
+    "production/go-live/deployment-order.md",
+    "production/go-live/rollback.md",
+    "production/go-live/smoke-tests.md",
+    "production/go-live/canary.md",
+    "production/go-live/first-24h-monitoring.md",
+    "production/go-live/RC1_FINAL_GO_NO_GO.md"
+  ]
+}

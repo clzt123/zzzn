@@ -1,0 +1,36 @@
+# Dockerfile for FastAPI application
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python dependencies
+COPY pyproject.toml .
+COPY configs/ configs/
+RUN pip install --no-cache-dir -e ".[api]" 2>/dev/null || pip install --no-cache-dir fastapi uvicorn[standard]
+
+# Application code
+COPY apps/api/ apps/api/
+COPY common/ common/
+COPY configs/ configs/
+COPY domain/ domain/
+COPY models/ models/
+COPY orchestrators/ orchestrators/
+COPY prompts/ prompts/
+COPY query_dsl/ query_dsl/
+COPY repositories/ repositories/
+COPY schemas/ schemas/
+COPY services/ services/
+COPY tools/ tools/
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

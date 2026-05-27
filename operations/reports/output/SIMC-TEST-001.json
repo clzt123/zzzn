@@ -1,0 +1,34 @@
+{
+  "report_id": "SIMC-TEST-001",
+  "generated_at": "2026-05-27T13:17:52.586816",
+  "replays": [
+    {
+      "replay_id": "r1",
+      "scenario_name": "test",
+      "civilization_state_snapshot": "",
+      "replay_seed": 0,
+      "deterministic_hash": "",
+      "replay_timestamp": "2026-05-27T13:17:52.586794",
+      "immutable_manifest": "",
+      "replay_fidelity_pct": 100.0
+    }
+  ],
+  "governance_simulations": [
+    {
+      "simulation_id": "g1",
+      "governance_model": "demo",
+      "simulated_period_days": 0,
+      "projected_outcomes": [],
+      "simulation_confidence": 100.0,
+      "branching_scenarios": 0,
+      "deterministic_hash": ""
+    }
+  ],
+  "ecosystem_simulations": [],
+  "mutation_replays": [],
+  "stress_tests": [],
+  "resilience_scores": [],
+  "timeline_replays": [],
+  "overall_simulation_score": 85.0,
+  "summary": "Test report."
+}

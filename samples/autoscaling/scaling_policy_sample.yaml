@@ -1,0 +1,52 @@
+policy_id: scaling-policy-001
+api_rules:
+  - rule_id: api-rule-001
+    target_service: orchestrator-api
+    min_instances: 2
+    max_instances: 10
+    queue_depth_threshold: 100
+    latency_threshold_ms: 500
+    scale_increment: 2
+
+sse_rules:
+  - rule_id: sse-rule-001
+    target_service: sse-gateway
+    min_connections: 10
+    max_connections: 1000
+    connection_count_threshold: 500
+    drop_rate_threshold: 0.05
+    scale_increment: 100
+
+worker_rules:
+  - rule_id: worker-rule-001
+    target_service: inference-workers
+    min_workers: 2
+    max_workers: 20
+    backlog_threshold: 50
+    throughput_threshold: 100
+    scale_increment: 2
+
+embedding_rules:
+  - rule_id: embed-rule-001
+    target_pipeline: embedding-pipeline
+    min_pipelines: 1
+    max_pipelines: 5
+    queue_depth_threshold: 200
+    scale_increment: 1
+
+cooldown:
+  config_id: cooldown-default
+  scale_up_cooldown_seconds: 300
+  scale_down_cooldown_seconds: 600
+
+vendor_balance:
+  vendors:
+    - anthropic
+    - openai
+    - google
+  target_distribution:
+    anthropic: 0.5
+    openai: 0.3
+    google: 0.2
+
+approval_required: true

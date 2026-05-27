@@ -1,0 +1,81 @@
+{
+  "dashboard": {
+    "title": "Civilization Simulation \u2014 SIMC-TEST-001",
+    "panels": [
+      {
+        "title": "Overall Score",
+        "type": "gauge",
+        "targets": [
+          {
+            "value": 85.0
+          }
+        ]
+      },
+      {
+        "title": "Civilization Replays",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Governance Simulations",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Ecosystem Simulations",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 0
+          }
+        ]
+      },
+      {
+        "title": "Mutation Replays",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 0
+          }
+        ]
+      },
+      {
+        "title": "Stress Tests",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 0
+          }
+        ]
+      },
+      {
+        "title": "Resilience Scores",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 0
+          }
+        ]
+      },
+      {
+        "title": "Timeline Replays",
+        "type": "stat",
+        "targets": [
+          {
+            "count": 0
+          }
+        ]
+      }
+    ],
+    "timestamp": "2026-05-27T13:17:52.620546",
+    "summary": "Test report."
+  }
+}

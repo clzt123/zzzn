@@ -1,0 +1,50 @@
+{
+  "title": "Production Chaos Engineering Resilience Assessment",
+  "generated_at": "2026-05-27T02:15:18.695197+00:00",
+  "total_scenarios": 8,
+  "passed": 8,
+  "failed": 0,
+  "pass_rate_pct": 100.0,
+  "results": [
+    {
+      "scenario": "LLM DeepSeek Timeout",
+      "passed": true,
+      "description": "Timeout triggers retry with exponential backoff; circuit breaker opens after threshold; varied jitter in backoff delays"
+    },
+    {
+      "scenario": "Redis Unavailable",
+      "passed": true,
+      "description": "Cache miss does not crash; UoW rolls back on cache exception; graceful degradation to primary data source; factory_id isolation preserved"
+    },
+    {
+      "scenario": "Neo4j Latency Spike",
+      "passed": true,
+      "description": "Slow queries timed out without partial data leakage; UoW clean after timeout; cross-factory isolation maintained on error"
+    },
+    {
+      "scenario": "Milvus Partial Failure",
+      "passed": true,
+      "description": "Empty vector results handled gracefully; partial collection failure skips unavailable; factory_id-scoped partitions prevent leakage"
+    },
+    {
+      "scenario": "SSE Disconnect + Worker Crash",
+      "passed": true,
+      "description": "SSE disconnect mid-stream is clean; worker crash triggers UoW rollback; concurrent streams isolated by factory; commit only on success"
+    },
+    {
+      "scenario": "Circuit Breaker FSM",
+      "passed": true,
+      "description": "closed->open on consecutive failures; open blocks immediately; half_open->closed on success probe; half_open->open on failed probe"
+    },
+    {
+      "scenario": "Exponential Backoff",
+      "passed": true,
+      "description": "Delay increases with attempt count; capped at 30s; jitter produces variation across runs"
+    },
+    {
+      "scenario": "UoW Transaction Safety",
+      "passed": true,
+      "description": "Commit on success; rollback on exception; no double commit; factory_id preserved across rollback"
+    }
+  ]
+}

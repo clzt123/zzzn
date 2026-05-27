@@ -1,0 +1,98 @@
+# Report Generation Prompt Templates
+# Version: 1.0.0
+
+versions:
+  "1.0.0":
+    description: Initial report generation prompts for 8D, SCAR, MRB, Daily Brief
+    prompts:
+      report_outline: |
+        Generate a structured outline for a {report_type} quality report.
+
+        Context:
+        - Defect Code: {defect_code}
+        - Production Line: {production_line}
+        - Batch Number: {batch_number}
+
+        Return a JSON array of section objects:
+        [{{"heading": "Section Title", "key": "section_key", "description": "What this section should contain"}}]
+
+        For an 8D report, include all D0-D8 disciplines.
+        For a SCAR, include supplier info, problem description, root cause, corrective action.
+        For an MRB, include material review, disposition, and justification.
+        For a daily_brief, include yield summary, top defects, CAPA status, risk alerts.
+
+      d8_report: |
+        Generate a complete 8D (Eight Disciplines) Problem Solving Report.
+
+        DEFECT CODE: {defect_code}
+        LINE: {production_line}
+        DEFECT DATA: {defect_data}
+        CAPA STATUS: {capa_data}
+        FMEA CONTEXT: {fmea_context}
+        RISK ASSESSMENT: {risk_assessment}
+
+        Structure the report with these sections (D0-D8):
+        D0 - Prepare for the 8D Process
+        D1 - Establish the Team
+        D2 - Describe the Problem
+        D3 - Develop Interim Containment Actions
+        D4 - Define and Verify Root Causes
+        D5 - Choose and Verify Permanent Corrective Actions
+        D6 - Implement and Validate Permanent Corrective Actions
+        D7 - Prevent Recurrence
+        D8 - Recognize the Team
+
+        Format each section with clear headings and bullet points where appropriate.
+        Include specific data points from the context provided.
+
+      scar_report: |
+        Generate a Supplier Corrective Action Request (SCAR) report.
+
+        DEFECT CODE: {defect_code}
+        LINE: {production_line}
+        BATCH: {batch_number}
+        DEFECT DATA: {defect_data}
+        RISK ASSESSMENT: {risk_assessment}
+
+        Include:
+        1. Supplier Information (placeholder if unknown)
+        2. Problem Description — detailed description of the nonconformance
+        3. Immediate Actions Taken — containment and sorting
+        4. Root Cause Analysis — supplier-side root cause
+        5. Corrective Action Plan — supplier must complete
+        6. Verification Plan — how effectiveness will be verified
+        7. Response Due Date
+
+      mrb_report: |
+        Generate a Material Review Board (MRB) report.
+
+        DEFECT CODE: {defect_code}
+        BATCH: {batch_number}
+        LINE: {production_line}
+        DEFECT DATA: {defect_data}
+
+        Include:
+        1. Material Identification — batch, supplier, quantity affected
+        2. Nonconformance Description
+        3. Disposition — Use As Is / Rework / Return to Supplier / Scrap
+        4. Technical Justification for disposition
+        5. Risk Assessment — impact on downstream assembly
+        6. Disposition Approvals (placeholder)
+        7. Follow-up Actions
+
+      daily_brief: |
+        Generate a Daily Quality Briefing report.
+
+        LINE: {production_line}
+        DEFECT DATA: {defect_data}
+        CAPA DATA: {capa_data}
+        RISK ASSESSMENT: {risk_assessment}
+
+        Include:
+        1. Executive Summary — 2-3 sentence overview of today's quality status
+        2. Yield Summary — overall yield rate and trend
+        3. Top 3 Defects — defect codes, counts, and trends vs yesterday
+        4. CAPA Status — open, overdue, and recently closed CAPAs
+        5. Risk Alerts — any HIGH or MEDIUM risk lines
+        6. Actions Required — specific items needing attention today
+        7. Upcoming — planned audits, maintenance, or changes for tomorrow

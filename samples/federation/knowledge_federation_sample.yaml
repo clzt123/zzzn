@@ -1,0 +1,89 @@
+# Federation Knowledge Federation Sample
+# Example federated knowledge exchange across regions
+
+knowledge_federation:
+  report_id: "KF-sample-001"
+  version: "1.0.0"
+
+  insights:
+    - id: "ins-001"
+      region: "us-east-1"
+      factory: "factory-alpha"
+      type: "pattern"
+      confidence: 0.85
+      tenant_ids: ["tenant_a", "tenant_b"]
+      payload:
+        pattern_name: "latency-spike-pre-deploy"
+        metric: "p99_latency_ms"
+
+    - id: "ins-002"
+      region: "eu-west-1"
+      factory: "factory-beta"
+      type: "pattern"
+      confidence: 0.82
+      tenant_ids: ["tenant_c", "tenant_d"]
+      payload:
+        pattern_name: "latency-spike-pre-deploy"
+        metric: "p99_latency_ms"
+
+    - id: "ins-003"
+      region: "us-east-1"
+      factory: "factory-gamma"
+      type: "anomaly"
+      confidence: 0.92
+      tenant_ids: ["tenant_a"]
+      payload:
+        anomaly_type: "token_cost_spike"
+        z_score: 3.5
+
+  rca_records:
+    - id: "rca-001"
+      region: "us-east-1"
+      factory: "factory-alpha"
+      root_cause: "connection pool exhaustion"
+      keywords: ["pool", "exhaustion", "connection", "timeout"]
+
+    - id: "rca-002"
+      region: "eu-west-1"
+      factory: "factory-beta"
+      root_cause: "connection pool exhaustion"
+      keywords: ["pool", "exhaustion", "connection", "leak"]
+
+  defects:
+    - signature: "null-pointer-config-missing"
+      region: "us-east-1"
+      category: "config"
+      description: "Config missing for tenant_a causing null pointer"
+      mitigation: "Add default config fallback"
+      tenant_ids: ["tenant_a"]
+
+  embeddings:
+    - region_embeddings:
+        us-east-1: [0.12, 0.45, 0.78, 0.33]
+        eu-west-1: [0.11, 0.47, 0.76, 0.35]
+        ap-southeast-1: [0.13, 0.44, 0.79, 0.32]
+      method: "federated_averaging"
+
+  exchanges:
+    - source: "us-east-1"
+      target: "eu-west-1"
+      insight_ids: ["ins-001", "ins-003"]
+
+  tenant_metrics:
+    - tenants:
+        tenant_a: { "throughput": 950.0, "error_rate": 0.02 }
+        tenant_b: { "throughput": 820.0, "error_rate": 0.01 }
+        tenant_c: { "throughput": 670.0, "error_rate": 0.03 }
+        tenant_d: { "throughput": 740.0, "error_rate": 0.02 }
+
+  conflicts:
+    - region_a: "us-east-1"
+      region_b: "eu-west-1"
+      entity: "threshold_alert_critical"
+      type: "threshold"
+      value_a: "95.0"
+      value_b: "90.0"
+      confidence_a: 0.88
+      confidence_b: 0.82
+
+  resolution_strategy: "confidence_weighted"

@@ -1,0 +1,67 @@
+{
+  "title": "API Latency Dashboard",
+  "uid": "quality-ai-api-latency",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requests per Second",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "rate(http_requests_total[1m])",
+          "legendFormat": "{{method}} {{endpoint}}"
+        }
+      ],
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}
+    },
+    {
+      "id": 2,
+      "title": "p95 Latency (ms)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(http_request_duration_ms_bucket[1m]))",
+          "legendFormat": "{{endpoint}}"
+        }
+      ],
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "thresholds": [
+        {"value": 2000, "color": "yellow", "label": "SLO: p95 < 2000ms"},
+        {"value": 3000, "color": "red", "label": "BUDGET EXHAUSTED"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Error Rate (%)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{status=~\"5..\"}[1m])) / sum(rate(http_requests_total[1m])) * 100",
+          "legendFormat": "5xx Error Rate"
+        }
+      ],
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "thresholds": [
+        {"value": 0.1, "color": "yellow", "label": "SLO: 99.9% uptime"},
+        {"value": 1.0, "color": "red", "label": "BUDGET EXHAUSTED"}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Uptime %",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "avg(up{job=\"api\"}) * 100"
+        }
+      ],
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "options": {"unit": "percent", "thresholds": [
+        {"value": 99.9, "color": "green"},
+        {"value": 99.0, "color": "yellow"},
+        {"value": 0, "color": "red"}
+      ]}
+    }
+  ],
+  "schemaVersion": 38
+}

@@ -1,0 +1,152 @@
+{
+  "title": "Production Baseline Benchmark",
+  "generated_at": "2026-05-27T02:19:30.998772+00:00",
+  "environment": "synthetic",
+  "total_iterations": 700,
+  "total_duration_ms": 10772.905700141564,
+  "workflows": {
+    "rca_analyze": {
+      "iterations": 100,
+      "total_time_ms": 1529.5541998930275,
+      "p50_ms": 10097.5,
+      "p95_ms": 12826.5,
+      "p99_ms": 12945.1,
+      "min_ms": 8015.0,
+      "max_ms": 12955.0,
+      "mean_ms": 10238.1,
+      "stddev_ms": 1480.6,
+      "throughput_per_sec": 65.4,
+      "estimated_tokens_per_call": 2000,
+      "estimated_cost_per_1k_calls_usd": 2.412
+    },
+    "copilot_chat_ttfb": {
+      "iterations": 100,
+      "total_time_ms": 1540.510700084269,
+      "p50_ms": 1525.2,
+      "p95_ms": 2211.1,
+      "p99_ms": 2295.5,
+      "min_ms": 813.5,
+      "max_ms": 2297.0,
+      "mean_ms": 1517.7,
+      "stddev_ms": 438.9,
+      "throughput_per_sec": 64.9,
+      "estimated_tokens_per_call": 900,
+      "estimated_cost_per_1k_calls_usd": 0.168
+    },
+    "copilot_chat_total": {
+      "iterations": 100,
+      "total_time_ms": 1556.3238998875022,
+      "p50_ms": 5043.2,
+      "p95_ms": 6818.6,
+      "p99_ms": 6948.4,
+      "min_ms": 3178.0,
+      "max_ms": 7033.0,
+      "mean_ms": 5055.9,
+      "stddev_ms": 1055.0,
+      "throughput_per_sec": 64.3,
+      "estimated_tokens_per_call": 900,
+      "estimated_cost_per_1k_calls_usd": 0.168
+    },
+    "rag_retrieval": {
+      "iterations": 100,
+      "total_time_ms": 1531.413899967447,
+      "p50_ms": 152.2,
+      "p95_ms": 197.3,
+      "p99_ms": 206.1,
+      "min_ms": 72.1,
+      "max_ms": 211.1,
+      "mean_ms": 150.3,
+      "stddev_ms": 30.3,
+      "throughput_per_sec": 65.3,
+      "estimated_tokens_per_call": 150,
+      "estimated_cost_per_1k_calls_usd": 0.0
+    },
+    "tool_execution": {
+      "iterations": 100,
+      "total_time_ms": 1534.9513001274318,
+      "p50_ms": 534.5,
+      "p95_ms": 773.8,
+      "p99_ms": 794.0,
+      "min_ms": 301.5,
+      "max_ms": 794.0,
+      "mean_ms": 535.9,
+      "stddev_ms": 155.9,
+      "throughput_per_sec": 65.1,
+      "estimated_tokens_per_call": 700,
+      "estimated_cost_per_1k_calls_usd": 0.168
+    },
+    "report_8d": {
+      "iterations": 100,
+      "total_time_ms": 1535.8498999848962,
+      "p50_ms": 15848.0,
+      "p95_ms": 19497.6,
+      "p99_ms": 19738.4,
+      "min_ms": 12000.0,
+      "max_ms": 19976.0,
+      "mean_ms": 15833.4,
+      "stddev_ms": 2304.5,
+      "throughput_per_sec": 65.1,
+      "estimated_tokens_per_call": 2800,
+      "estimated_cost_per_1k_calls_usd": 4.82
+    },
+    "report_daily": {
+      "iterations": 100,
+      "total_time_ms": 1539.8740998934954,
+      "p50_ms": 6591.5,
+      "p95_ms": 7877.1,
+      "p99_ms": 7988.1,
+      "min_ms": 5105.0,
+      "max_ms": 7994.0,
+      "mean_ms": 6614.5,
+      "stddev_ms": 802.8,
+      "throughput_per_sec": 64.9,
+      "estimated_tokens_per_call": 1200,
+      "estimated_cost_per_1k_calls_usd": 0.28
+    }
+  },
+  "slo_validation": {
+    "rca_analyze": {
+      "p95_ms": {
+        "threshold_ms": 30000,
+        "actual_ms": 12826.5,
+        "pass": true
+      }
+    },
+    "copilot_chat_ttfb": {
+      "p95_ms": {
+        "threshold_ms": 3000,
+        "actual_ms": 2211.1,
+        "pass": true
+      }
+    },
+    "copilot_chat_total": {
+      "p95_ms": {
+        "threshold_ms": 30000,
+        "actual_ms": 6818.6,
+        "pass": true
+      }
+    },
+    "rag_retrieval": {
+      "p95_ms": {
+        "threshold_ms": 500,
+        "actual_ms": 197.3,
+        "pass": true
+      }
+    },
+    "tool_execution": {
+      "p50_ms": {
+        "threshold_ms": 2000,
+        "actual_ms": 534.5,
+        "pass": true
+      }
+    },
+    "report_8d": {
+      "p95_ms": {
+        "threshold_ms": 60000,
+        "actual_ms": 19497.6,
+        "pass": true
+      }
+    },
+    "report_daily": {}
+  }
+}

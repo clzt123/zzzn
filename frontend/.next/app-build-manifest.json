@@ -1,0 +1,79 @@
+{
+  "pages": {
+    "/_not-found/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/_not-found/page-b2f2bcffe12204eb.js"
+    ],
+    "/layout": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/css/71792206840da12e.css",
+      "static/chunks/207-9e97947c3d5b0ff1.js",
+      "static/chunks/422-a0ef7210e18926bf.js",
+      "static/chunks/app/layout-2f93eb9367b36532.js"
+    ],
+    "/copilot/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/207-9e97947c3d5b0ff1.js",
+      "static/chunks/app/copilot/page-d30ded3a09b2edd5.js"
+    ],
+    "/rca/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/rca/page-f83c31247b9feadf.js"
+    ],
+    "/dashboard/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/dashboard/page-4b025ee02c4cdd51.js"
+    ],
+    "/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/page-10e77170e68f94ba.js"
+    ],
+    "/login/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/438-1778cb37c6e57d18.js",
+      "static/chunks/app/login/page-300ab5d726443d8f.js"
+    ],
+    "/risk/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/risk/page-252a2b89b79d269b.js"
+    ],
+    "/report/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/report/page-49b4764b0ff9c715.js"
+    ],
+    "/trace/page": [
+      "static/chunks/webpack-0102759dbe9693f1.js",
+      "static/chunks/fd9d1056-01a5859e5f2ad5a5.js",
+      "static/chunks/117-fbf8ad0830c433aa.js",
+      "static/chunks/main-app-e3ab86c605597d9a.js",
+      "static/chunks/app/trace/page-0c980745d17feed8.js"
+    ]
+  }
+}

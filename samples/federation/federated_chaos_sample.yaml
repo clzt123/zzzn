@@ -1,0 +1,62 @@
+# federated_chaos_sample.yaml
+# Sample federated chaos engineering manifest for Batch F
+#
+# Defines four scenario types:
+#   - outage       Region-level outage replay
+#   - partition    Federation network partition
+#   - cascading    Cascading service failure
+#   - governance   Governance-layer corruption
+#   - recovery     Distributed recovery validation
+
+scenario_type: full_federation_chaos
+regions:
+  - us-east-1
+  - eu-west-1
+  - ap-southeast-1
+deterministic: true
+steps:
+  # ---- 1. Region Outage ----
+  - action: outage
+    region: us-east-1
+    outage_type: full
+    duration_seconds: 120
+    affected_services:
+      - auth-gateway
+      - billing-engine
+
+  # ---- 2. Network Partition ----
+  - action: partition
+    partition_name: transatlantic-split
+    isolated_regions:
+      - us-east-1
+    connected_regions:
+      - eu-west-1
+      - ap-southeast-1
+    duration_seconds: 90
+
+  # ---- 3. Cascading Failure ----
+  - action: cascading
+    trigger_service: inventory-service
+    trigger_region: eu-west-1
+    cascade_path:
+      - inventory-service
+      - order-processor
+      - payment-gateway
+      - notification-dispatcher
+    failure_prob: 0.6
+
+  # ---- 4. Governance Corruption ----
+  - action: governance
+    target_policy_id: pol-data-residency-001
+    corruption_type: signature_strip
+    expected_detection: true
+
+  # ---- 5. Recovery Validation ----
+  - action: recovery
+    scenario_type: region_outage
+    regions_tested:
+      - us-east-1
+      - eu-west-1
+    recovery_successful: true
+    recovery_time_seconds: 45.3
+    gaps: []
