@@ -90,8 +90,7 @@ services:
 
   api:
     build:
-      context: ..
-/
+      context: ../
       dockerfile: infra/docker/Dockerfile.api
     ports:
       - "8000:8000"
@@ -115,8 +114,7 @@ services:
 
   worker:
     build:
-      context: ..
-/
+      context: ../
       dockerfile: infra/docker/Dockerfile.worker
     environment:
       INFRA__REDIS_URL: redis://redis:6379/0
@@ -133,8 +131,7 @@ services:
 
   celery-beat:
     build:
-      context: ..
-/
+      context: ../
       dockerfile: infra/docker/Dockerfile.worker
     command: celery -A apps.worker.celery_app beat --loglevel=info
     environment:
@@ -146,8 +143,7 @@ services:
 
   embedding:
     build:
-      context: ..
-/
+      context: ../
       dockerfile: infra/docker/Dockerfile.embedding
     ports:
       - "8001:8001"

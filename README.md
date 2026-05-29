@@ -78,7 +78,7 @@ cd quality-ai-copilot
 python -m venv .venv
 .venv\Scripts\activate  # Windows
 pip install -r requirements.txt
-docker compose up -d postgres neo4j milvus redis
+docker compose -f infra/docker-compose.yml up -d postgres neo4j milvus redis
 python -m apps.api.main
 
 # Frontend (separate terminal)

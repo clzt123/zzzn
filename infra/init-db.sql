@@ -6,10 +6,6 @@ CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Configure pg_stat_statements
-ALTER SYSTEM SET pg_stat_statements.track = 'all';
-ALTER SYSTEM SET pg_stat_statements.max = 10000;
-
 -- Default statement timeout (5 minutes — long enough for RCA reports)
 ALTER SYSTEM SET statement_timeout = '5min';
 
