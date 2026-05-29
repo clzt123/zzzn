@@ -90,7 +90,7 @@ resume_edition/
 | Metric | Value |
 |--------|-------|
 | Python files | ~600 |
-| Tests | ~1,400 (995 passed) |
+| Tests | ~1,400 (1,399 passed, 19 skipped) |
 | LangGraph agents | 5 |
 | RCA traversal | 420ms (6-hop) |
 | RAG search | 180ms (top-10) |

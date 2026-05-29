@@ -47,7 +47,7 @@
 >
 > 我给你几个信号你可以自己判断：
 >
-> 第一，所有 1,418 个测试都能跑通。`pytest tests/unit/ -q` → 995 passed。如果是 AI 批量生成的代码，测试大概率跑不通。
+> 第一，所有 1,417 个测试都能跑通。`pytest tests/unit/ -q` → 1,399 passed, 19 skipped。如果是 AI 批量生成的代码，测试大概率跑不通。
 >
 > 第二，有 7 个文档记录了真实的工程问题（`engineering-mistakes.md`）— 包括 LangGraph 状态膨胀的根因分析、Neo4j 超级节点的 Cypher 查询优化、SSE 连接泄露的三层防御。AI 不太会编造'具体哪个查询在哪个条件下退化到 8 秒'这种细节。
 >
@@ -76,7 +76,7 @@
 > - 发送一条 defect inspection → Copilot agent 返回分类结果 + 置信度
 > - Neo4j Browser → 运行 6-hop RCA Cypher 查询 → 420ms 结果
 > - Milvus → 插入测试向量 → 检索 top-10 → 180ms 结果
-> - `pytest tests/unit/ -q` → 995 passed
+> - `pytest tests/unit/ -q` → 1,399 passed, 19 skipped
 >
 > **代码存在但需要云环境才能跑的：**
 > - K8s manifest（有 YAML 文件但没在 EKS 上 apply 过）

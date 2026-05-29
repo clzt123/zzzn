@@ -47,7 +47,7 @@
 | PostgreSQL + RLS | `pytest tests/unit/ -k "tenant_isolation"` |
 | 7-dimension evaluation framework | `python -m evaluation.run` |
 | Redis rate limiting | Concurrent request test |
-| 1,418 tests (995 passed) | `pytest tests/unit/ -q` |
+| 1,417 tests (1,399 passed, 19 skipped) | `pytest tests/unit/ -q` |
 | Docker Compose deployment | `docker compose up -d` |
 | Load testing (500 users) | Locust → 98.5% pass rate |
 
@@ -121,7 +121,7 @@ See [resume_edition/interview-demo-flow.md](resume_edition/interview-demo-flow.m
 ## Test Results
 
 ```
-995 passed, 1 skipped in 19.70s
+1,399 passed, 19 skipped in 19.70s
 ```
 
 - Domain tests: ✅

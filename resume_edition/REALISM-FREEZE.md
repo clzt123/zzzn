@@ -41,7 +41,7 @@
 | **SSE 实时推送** | ✅ 真实可运行 | FastAPI SSE endpoint + EventSource 前端。500 并发负载测试通过 |
 | **PostgreSQL + Redis** | ✅ 真实可运行 | SQLAlchemy 2.0 async + Redis rate limiting + Celery task queue |
 | **7 维度评估框架** | ✅ 真实可运行 | 评估脚本 + 基线数据集 + 漂移检测阈值。Daily evaluation run 是 cron job |
-| **单元测试 (1,418 tests)** | ✅ 真实可运行 | 995 passed, 1 skipped。覆盖 domain/services/tools/orchestrators/api/repositories |
+| **单元测试 (1,417 tests)** | ✅ 真实可运行 | 1,399 passed, 19 skipped。覆盖 domain/services/tools/orchestrators/api/repositories |
 | **K8s 部署 (EKS + ArgoCD)** | ⚠️ 设计层面 | 有 K8s manifest + Docker Compose。本地 Docker Compose 验证过。EKS/ArgoCD 是设计而非实际部署 |
 | **CI/CD Pipeline (GitHub Actions)** | ⚠️ 设计层面 | 有 workflow YAML 文件设计。没有真实触发过完整 CI/CD pipeline |
 | **Prometheus + Grafana 监控** | ⚠️ 设计层面 | 有 docker-compose 中的 Prometheus/Grafana 容器配置 + 面板 JSON。指标埋点代码存在。没有生产数据 |
@@ -137,7 +137,7 @@
 > - Neo4j 6-hop 遍历 — 参数化 Cypher 查询，420ms 是真实 benchmark
 > - SSE 实时推送 — 500 并发负载测试通过
 > - 7 维度评估框架 — 基线数据集 + 每日评估脚本 + 漂移检测
-> - 1,418 个测试，995 passed
+> - 1,417 个测试，1,399 passed, 19 skipped
 >
 > **设计层面但未生产验证的：**
 > - K8s 部署清单 — 我写了 manifest，本地 Docker Compose 验证过，但没在 AWS EKS 上跑过

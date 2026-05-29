@@ -19,7 +19,7 @@
 | **PostgreSQL + RLS** | `pytest tests/unit/ -k "tenant_isolation"` → 验证租户隔离 | `models/`, `repositories/postgres/` |
 | **7 维度评估框架** | `python -m evaluation.run` → 输出 quality gate 报告 | `evaluation/quality_gates/engine.py` |
 | **Redis Rate Limiting** | 并发请求测试 → 验证滑动窗口限制生效 | `common/middleware/rate_limit.py` |
-| **1,418 Tests (995 passed)** | `pytest tests/unit/ -q` | `tests/unit/` |
+| **1,417 Tests (1,399 passed, 19 skipped)** | `pytest tests/unit/ -q` | `tests/unit/` |
 | **Docker Compose 部署** | `docker compose up -d` → 所有服务健康 | `docker-compose.yml` |
 | **负载测试 (500 users)** | `locust -f tests/load/locustfile.py` → 98.5% pass | `tests/load/` |
 

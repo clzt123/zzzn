@@ -82,7 +82,7 @@
 - [x] 所有 cosmic/sci-fi 关键词已清除
 - [x] 7 个真实踩坑记录（具体到 Cypher query / asyncio.create_task / cosine similarity）
 - [x] 诚实边界表（Tier 1/2/3）
-- [x] 测试全部通过（995 passed）— AI 批量生成通常跑不通
+- [x] 测试全部通过（1,399 passed, 19 skipped）— AI 批量生成通常跑不通
 - [x] 量化数据可复现（420ms, 180ms, 15ms）
 - [x] "如果数据量小 10 倍我就简化" 类退路思考
 
