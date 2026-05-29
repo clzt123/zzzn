@@ -1,0 +1,46 @@
+# Risk Assessment Prompt Templates
+# Version: 1.0.0
+
+versions:
+  "1.0.0":
+    description: Initial risk assessment prompts
+    prompts:
+      risk_assessment: |
+        You are a quality risk analyst for a manufacturing plant. Assess the production risk based on the following data:
+
+        Production Line: {production_line}
+        Time Window: {time_window_days} days
+
+        DEFECT STATISTICS:
+        {defect_stats}
+
+        EQUIPMENT DEFECT HISTORY:
+        {equipment_history}
+
+        FMEA KNOWLEDGE:
+        {fmea_context}
+
+        Analyze the data and return a JSON object with:
+        - risk_level: "high", "medium", "low", or "none"
+        - risk_assessment: detailed text explanation (2-3 paragraphs)
+        - probable_defects: list of defect types most likely to occur
+        - affected_lines: list of production lines at risk
+        - cpk_value: estimated CpK value (float, or null if cannot be determined)
+        - spc_in_control: boolean indicating if SPC is in control
+        - confidence: 0.0 to 1.0
+        - data_gaps: list of missing data that would improve this assessment
+
+      alert_generation: |
+        Based on the risk assessment below, generate actionable alerts and preventive actions.
+
+        RISK ASSESSMENT:
+        {risk_assessment}
+
+        Generate a JSON object with:
+        - alerts: list of alert objects, each with:
+          - alarm_type: one of [spc_alert, cpk_alert, repeat_defect, batch_anomaly, equipment_fault]
+          - severity: one of [critical, major, minor]
+          - line: production line name
+          - message: concise alert message
+          - suggested_action: specific action to take
+        - preventive_actions: list of recommended preventive actions (strings)
