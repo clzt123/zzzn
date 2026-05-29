@@ -90,11 +90,6 @@ npm run dev
 
 ## Quick Demo
 
-<!-- Replace with actual screenshots/GIF after running the demo -->
-<!-- See docs/screenshots/README.md for the screenshot checklist -->
-<!-- Architecture diagram: docs/architecture.png -->
-<!-- Demo walkthrough: docs/demo.gif -->
-
 | Dashboard | RCA Graph | Copilot Chat | Evaluation |
 |-----------|-----------|--------------|------------|
 | ![dashboard](docs/screenshots/dashboard.png) | ![rca](docs/screenshots/rca-graph.png) | ![copilot](docs/screenshots/copilot-chat.png) | ![eval](docs/screenshots/evaluation.png) |
@@ -105,7 +100,7 @@ npm run dev
 
 ![Demo GIF](docs/demo.gif)
 
-> Screenshots and GIF above are placeholders. Run `docker compose -f infra/docker-compose.yml up -d` and capture the actual UI.
+> Screenshots above are real captures from the running frontend. Demo GIF is a placeholder — run `docker compose -f infra/docker-compose.yml up -d postgres neo4j milvus redis`, start the API and frontend, then record with `scripts/capture_screenshots.py`.
 
 ---
 
