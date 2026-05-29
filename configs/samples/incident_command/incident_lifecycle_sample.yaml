@@ -1,0 +1,57 @@
+incident_id: INC-2026-0001
+severity: sev2
+affected_services:
+  - orchestrator-api
+  - sse-gateway
+affected_tenants:
+  - factory-alpha
+  - factory-beta
+
+timeline:
+  - entry_id: tle-001
+    event_type: detection
+    description: "Automated monitoring detected orchestrator-api latency spike"
+    actor: monitoring
+  - entry_id: tle-002
+    event_type: escalation
+    description: "Escalated to oncall engineer"
+    actor: system
+  - entry_id: tle-003
+    event_type: mitigation_start
+    description: "Begun vendor failover to OpenAI"
+    actor: oncall
+  - entry_id: tle-004
+    event_type: resolution
+    description: "Vendor failover complete, latency normalized"
+    actor: self-healing
+
+blast_radius:
+  estimate_id: blast-001
+  estimated_impact_pct: 35.0
+  dependency_chain:
+    - orchestrator-api
+    - sse-gateway
+    - inference-worker
+
+mitigation_plan:
+  plan_id: mit-plan-001
+  actions:
+    - action_id: act-001
+      action_type: vendor_failover
+      description: "Switch from Anthropic to OpenAI"
+      status: completed
+    - action_id: act-002
+      action_type: circuit_breaker
+      description: "Trip circuit breaker for Anthropic"
+      status: completed
+    - action_id: act-003
+      action_type: verify_health
+      description: "Run health checks on all services"
+      status: pending
+
+escalation:
+  rule_id: esc-rule-001
+  severity: sev2
+  initial_level: 1
+  max_level: 3
+  escalate_every_minutes: 15

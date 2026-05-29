@@ -1,0 +1,69 @@
+{
+  "title": "SSE Connections Dashboard",
+  "uid": "quality-ai-sse-connections",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Active SSE Connections",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "sse_connections_active",
+          "legendFormat": "Active Connections"
+        }
+      ],
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "thresholds": [
+        {"value": 500, "color": "yellow", "label": "Capacity: 500"},
+        {"value": 450, "color": "orange", "label": "80% Capacity"}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "SSE TTFB (ms)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(sse_ttfb_ms_bucket[1m]))",
+          "legendFormat": "p95 TTFB"
+        },
+        {
+          "expr": "histogram_quantile(0.50, rate(sse_ttfb_ms_bucket[1m]))",
+          "legendFormat": "p50 TTFB"
+        }
+      ],
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "thresholds": [
+        {"value": 3000, "color": "red", "label": "SLO: TTFB < 3000ms"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "SSE Stream Duration (ms)",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(sse_stream_duration_ms_bucket[1m]))",
+          "legendFormat": "p95 Duration"
+        }
+      ],
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "thresholds": [
+        {"value": 30000, "color": "red", "label": "SLO: p95 < 30000ms"}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Reconnect Rate",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "rate(sse_reconnects_total[1m])",
+          "legendFormat": "Reconnects/sec"
+        }
+      ],
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}
+    }
+  ],
+  "schemaVersion": 38
+}

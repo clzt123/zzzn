@@ -1,0 +1,35 @@
+incident_id: INC-2026-0001
+symptoms:
+  - vendor_timeout
+  - sse_disconnect
+  - queue_congestion
+context:
+  queue_depth: 1500
+  affected_vendor: anthropic
+  sse_connections_lost: 3
+
+healing_plan:
+  plan_id: healing-plan-auto
+  actions:
+    - type: vendor_switch
+      target: anthropic
+      parameters:
+        to_vendor: openai
+        reason: "Anthropic timeout threshold exceeded"
+    - type: sse_reconnect
+      target: conn-001
+      parameters:
+        max_reconnect_attempts: 5
+        reconnect_backoff_ms: 1000
+    - type: queue_mitigate
+      target: main-queue
+      parameters:
+        current_depth: 1500
+        actions:
+          - scale_consumers
+          - throttle_producers
+    - type: runbook
+      target: production/runbooks/vendor-failover.md
+      parameters:
+        symptom: vendor_timeout
+        confidence: 1.0

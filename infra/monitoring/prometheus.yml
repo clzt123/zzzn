@@ -1,0 +1,38 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "quality-ai-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          service: "quality-ai-api"
+          env: "production"
+
+  - job_name: "quality-ai-worker"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["worker:5555"]
+        labels:
+          service: "quality-ai-worker"
+
+  - job_name: "postgres"
+    static_configs:
+      - targets: ["postgres:9187"]
+        labels:
+          service: "postgres"
+
+  - job_name: "redis"
+    static_configs:
+      - targets: ["redis:9121"]
+        labels:
+          service: "redis"
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+rule_files:
+  - "alert_rules.yml"

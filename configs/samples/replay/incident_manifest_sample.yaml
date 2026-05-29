@@ -1,0 +1,103 @@
+manifest_id: MANIFEST-SAMPLE-001
+incident_name: "SSE Connection Storm"
+description: "Simulates an incident where SSE connections dropped due to a network partition, causing orchestrator cascade failures."
+
+traces:
+  - trace_id: "trace-001"
+    incident_id: "INC-2026-0001"
+    timestamp: "2026-05-27T10:00:00Z"
+    step: 1
+    action: "sse_connect"
+    service: "api"
+    input_data:
+      endpoint: "/sse/stream"
+      tenant_id: "factory-a"
+    output_data:
+      status: "connected"
+    duration_ms: 150.0
+
+  - trace_id: "trace-002"
+    incident_id: "INC-2026-0001"
+    timestamp: "2026-05-27T10:00:05Z"
+    step: 2
+    action: "sse_disconnect"
+    service: "api"
+    input_data:
+      reason: "network_partition"
+    error: "Connection reset by peer"
+    duration_ms: 5000.0
+
+  - trace_id: "trace-003"
+    incident_id: "INC-2026-0001"
+    timestamp: "2026-05-27T10:00:10Z"
+    step: 3
+    action: "orchestrator_retry"
+    service: "orchestrator"
+    input_data:
+      max_retries: 3
+    output_data:
+      retry_count: 3
+      all_failed: true
+    error: "All SSE reconnection attempts failed"
+    duration_ms: 30000.0
+
+sse_steps:
+  - step: 1
+    event_type: "connected"
+    data:
+      connection_id: "conn-001"
+      tenant_id: "factory-a"
+    expected_response:
+      connection_id: "conn-001"
+      tenant_id: "factory-a"
+    delay_ms: 0
+
+  - step: 2
+    event_type: "message"
+    data:
+      payload: "analysis result"
+      sequence: 1
+    expected_response:
+      payload: "analysis result"
+      sequence: 1
+    delay_ms: 100
+
+  - step: 3
+    event_type: "disconnected"
+    data:
+      reason: "timeout"
+    expected_response:
+      reason: "timeout"
+    delay_ms: 0
+
+orchestrator_faults:
+  - fault_id: "fault-001"
+    fault_type: "process_crash"
+    target_service: "orchestrator"
+    injection_point: "after_tool_invoke"
+    expected_recovery_behavior: "Process restarts within 5s and resumes pending analysis"
+    recovery_timeout_ms: 30000
+
+mes_outages:
+  - outage_id: "outage-001"
+    outage_type: "full_outage"
+    duration_seconds: 60
+    expected_fallback: "cached_response"
+    max_acceptable_error_rate: 0.05
+
+queue_congestions:
+  - congestion_id: "cong-001"
+    queue_name: "analysis-queue"
+    congestion_type: "depth_spike"
+    target_depth: 5000
+    duration_seconds: 120
+    expected_backpressure_behavior: "Consumer scales up, producer throttles, depth drops within 60s"
+    max_acceptable_lag: 200
+
+vendor_timeouts:
+  - timeout_id: "timeout-001"
+    vendor_name: "anthropic"
+    timeout_type: "read_timeout"
+    timeout_ms: 30000
+    expected_circuit_breaker: true
+    expected_fallback: "error_response"

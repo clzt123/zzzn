@@ -1,0 +1,12 @@
+version: 1
+formatters:
+  structured:
+    format: '{"timestamp":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","message":"%(message)s","module":"%(module)s","function":"%(funcName)s"}'
+handlers:
+  console:
+    class: logging.StreamHandler
+    formatter: structured
+    stream: ext://sys.stdout
+root:
+  level: INFO
+  handlers: [console]

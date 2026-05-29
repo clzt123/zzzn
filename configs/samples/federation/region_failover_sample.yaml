@@ -1,0 +1,159 @@
+# Multi-Region Orchestration Sample
+# Example failover plan and region configuration
+
+region_orchestration:
+  report_id: "RO-sample-001"
+  version: "1.0.0"
+
+  regions:
+    - name: "us-east-1"
+      priority: "primary"
+      endpoints:
+        api: "https://api.us-east-1.example.com"
+        sse: "wss://sse.us-east-1.example.com"
+      data_residency_zones:
+        - "us"
+
+    - name: "eu-west-1"
+      priority: "secondary"
+      endpoints:
+        api: "https://api.eu-west-1.example.com"
+        sse: "wss://sse.eu-west-1.example.com"
+      data_residency_zones:
+        - "eu"
+
+    - name: "ap-southeast-1"
+      priority: "tertiary"
+      endpoints:
+        api: "https://api.ap-southeast-1.example.com"
+        sse: "wss://sse.ap-southeast-1.example.com"
+      data_residency_zones:
+        - "ap"
+
+  health:
+    - region: "us-east-1"
+      status: "healthy"
+      latency_ms: 12.5
+      active_connections: 1500
+      error_rate: 0.001
+
+    - region: "eu-west-1"
+      status: "healthy"
+      latency_ms: 18.3
+      active_connections: 1200
+      error_rate: 0.002
+
+    - region: "ap-southeast-1"
+      status: "degraded"
+      latency_ms: 95.2
+      active_connections: 800
+      error_rate: 0.015
+
+  failovers:
+    - source: "ap-southeast-1"
+      target: "eu-west-1"
+      triggers:
+        - "health_check_failed"
+        - "latency_exceeded"
+      steps:
+        - order: 0
+          action: "validate_target_health"
+          status: "pending"
+        - order: 1
+          action: "drain_source_traffic"
+          status: "pending"
+        - order: 2
+          action: "redirect_to_target"
+          status: "pending"
+        - order: 3
+          action: "verify_connectivity"
+          status: "pending"
+
+    - source: "us-east-1"
+      target: "eu-west-1"
+      triggers:
+        - "disaster_recovery"
+      steps:
+        - order: 0
+          action: "notify_oncall"
+          status: "pending"
+        - order: 1
+          action: "enable_dr_site"
+          status: "pending"
+        - order: 2
+          action: "failover_database"
+          status: "pending"
+        - order: 3
+          action: "switch_dns"
+          status: "pending"
+
+  routing_rules:
+    - source: "ap-southeast-1"
+      target: "eu-west-1"
+      rule_type: "failover"
+      priority: 10
+      active: true
+      conditions:
+        trigger: "region_down"
+        auto_failover: true
+
+    - source: "us-east-1"
+      target: "eu-west-1"
+      rule_type: "latency"
+      priority: 5
+      active: true
+      conditions:
+        max_latency_ms: 100
+
+    - source: "eu-west-1"
+      target: "us-east-1"
+      rule_type: "residency"
+      priority: 3
+      active: false
+      conditions:
+        data_type: "pii"
+        requires_eu_storage: true
+
+  isolation_policies:
+    - region_id: "region-ap-southeast-1"
+      isolation_level: "partial"
+      reason: "Elevated error rate above 1% threshold"
+      initiated_by: "auto"
+      auto_isolate: true
+
+  replays:
+    - source: "ap-southeast-1"
+      target: "eu-west-1"
+      event_ids:
+        - "evt-001"
+        - "evt-002"
+        - "evt-003"
+
+  latency_routes:
+    - source: "ap-southeast-1"
+      target: "eu-west-1"
+      latency_ms: 95.2
+      threshold: 50.0
+
+  residency:
+    - region_id: "eu-west-1"
+      data_types:
+        - "customer_pii"
+        - "financial_records"
+        - "health_data"
+      residency_required: true
+      allowed_transfer_regions:
+        - "us-east-1"
+      encryption_required: true
+
+  trace_continuity:
+    - trace_id: "trace-cross-region-001"
+      source_region: "us-east-1"
+      target_region: "eu-west-1"
+      events:
+        - event_id: "evt-001"
+          type: "request"
+          timestamp: "2026-05-27T10:00:00Z"
+        - event_id: "evt-002"
+          type: "response"
+          timestamp: "2026-05-27T10:00:05Z"

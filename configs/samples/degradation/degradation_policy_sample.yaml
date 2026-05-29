@@ -1,0 +1,37 @@
+policy_id: degradation-policy-001
+max_degradation_level: 3
+auto_degrade: true
+require_approval: true
+cooldown_minutes: 5
+allowed_states:
+  - degraded_sse
+  - partial_orchestrator
+  - fallback_only
+  - low_cost
+
+sse_degradation:
+  config_id: sse-degrade-default
+  max_reconnect_attempts: 3
+  reduce_connections_to: 100
+  disable_new_connections: false
+
+orchestrator_partial:
+  config_id: orch-partial-default
+  disable_components:
+    - non_critical
+    - analytics
+  keep_critical_path: true
+  max_queue_depth: 100
+
+fallback_only:
+  config_id: fallback-default
+  primary_vendor_disabled: true
+  fallback_vendor: openai
+  max_fallback_concurrency: 50
+
+low_cost_mode:
+  config_id: lowcost-default
+  max_cost_per_1k_tokens: 0.01
+  preferred_vendors:
+    - openai
+  disable_expensive_models: true
