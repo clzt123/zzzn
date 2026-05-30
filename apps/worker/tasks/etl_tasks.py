@@ -24,7 +24,7 @@ def sync_mes_data(self, factory_id: str = "lonhua"):
             "factory_id": factory_id,
             "status": "completed",
         }
-        # TODO Phase 7: Wire MESAdapterService.get_work_order() etc.
+        # TODO 第7阶段：连接MESAdapterService.get_work_order()等
         logger.info("MES data sync completed", extra=results)
         return results
     except Exception as exc:

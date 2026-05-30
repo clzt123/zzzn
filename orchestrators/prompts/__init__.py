@@ -1,1 +1,5 @@
-"""prompts — versioned prompt templates, guardrails, and AI governance policies"""
+"""提示词管理模块。
+
+提供版本化的提示词模板加载、护栏检测（输入/输出安全、幻觉检测）
+和 AI 治理策略（成本追踪、置信度阈值、审计策略）。
+"""

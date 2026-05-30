@@ -8,7 +8,20 @@ from tools.registry import ToolExecutionContext
 
 
 class RiskApplicationService:
+    """风险评估应用服务，协调风险评估流程的事务边界与 DTO 组装。
+
+    Attributes:
+        uow_factory: 工作单元工厂函数。
+        orchestrator: 风险编排器实例。
+    """
+
     def __init__(self, uow_factory, orchestrator: RiskOrchestrator):
+        """初始化风险评估应用服务。
+
+        Args:
+            uow_factory: 工作单元工厂函数，接收 factory_id 返回 UnitOfWork。
+            orchestrator: RiskOrchestrator 编排器实例。
+        """
         self.uow_factory = uow_factory
         self.orchestrator = orchestrator
 
@@ -16,6 +29,21 @@ class RiskApplicationService:
         self, production_line: str, time_window_days: int,
         user_id: str, factory_id: str, roles: list[str]
     ) -> risk_schemas.RiskDashboardResponse:
+        """评估产线质量风险并生成仪表盘数据。
+
+        Args:
+            production_line: 产线标识。
+            time_window_days: 时间窗口天数（1-365）。
+            user_id: 当前用户 ID。
+            factory_id: 当前工厂 ID。
+            roles: 当前用户角色列表。
+
+        Returns:
+            RiskDashboardResponse: 风险仪表盘响应，包含活跃告警、风险摘要和 CPK 趋势。
+
+        Raises:
+            BusinessException: 业务逻辑异常时抛出。
+        """
         context = ToolExecutionContext(
             user_id=user_id, factory_id=factory_id, user_roles=roles
         )

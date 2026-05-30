@@ -1,4 +1,7 @@
-"""orchestrators/copilot_orchestrator/prompts.py — LLM prompts for CopilotOrchestrator"""
+"""CopilotOrchestrator 的 LLM 提示词模板。
+
+包含通用问答、澄清追问和响应格式化等场景的提示词模板。
+"""
 
 
 GENERAL_QA_PROMPT = """\

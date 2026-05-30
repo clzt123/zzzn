@@ -3,7 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.13-blue)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/LangGraph-0.2-orange)](https://langchain.com/langgraph)
-[![Tests](https://img.shields.io/badge/tests-1398_passed-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-873_passed-brightgreen)](tests/)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 **AI Copilot for Manufacturing Quality Inspection & Root Cause Analysis**
@@ -156,7 +156,7 @@ QUALITY GATE — 2026-05-29
   Governance:    100%   [PASS]
   OVERALL: 94.8/100 [PASS]
 
-Tests: 1,398 passed, 19 skipped, 0 failed
+Tests: 873 passed, 19 skipped, 5 errors
 ```
 
 ---

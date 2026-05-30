@@ -1,1 +1,5 @@
-"""domain/risk/value_objects.py"""
+"""domain/risk/value_objects.py — 风险评估领域值对象。
+
+本模块定义了风险评估领域中的不可变值对象。
+当前保留为空，后续可根据业务需求扩展如CPK阈值、风险评分等值对象。
+"""

@@ -30,7 +30,7 @@ class LineYieldComparisonParams(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Registration
+# 注册
 # ---------------------------------------------------------------------------
 
 _DEFAULT_ROLES = ["PQE", "SQE", "admin", "quality_supervisor", "quality_director"]

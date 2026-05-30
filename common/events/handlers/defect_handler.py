@@ -47,7 +47,7 @@ async def on_defect_detected(event: DefectDetectedEvent) -> None:
         except Exception:
             logger.warning("Failed to dispatch risk alert (Celery may not be running)")
 
-    # Log to audit trail
+    # 记录到审计追踪
     logger.info(
         "Defect event processed",
         extra={"event_id": event.event_id, "defect_code": event.payload.get("defect_code")},

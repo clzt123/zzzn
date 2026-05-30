@@ -25,7 +25,7 @@ class APIConfig:
     CORS_ALLOW_METHODS: list[str] = ["*"]
     CORS_ALLOW_HEADERS: list[str] = ["*"]
 
-    # Rate limiting
+    # 限流配置
     RATE_LIMIT_REQUESTS_PER_MINUTE: int = 60
 
 

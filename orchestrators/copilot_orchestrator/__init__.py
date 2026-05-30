@@ -1,4 +1,7 @@
-"""orchestrators/copilot_orchestrator — CopilotOrchestrator package"""
+"""CopilotOrchestrator 模块。
+
+提供中央对话代理功能，负责意图检测、查询路由和子编排器调度。
+"""
 
 from orchestrators.copilot_orchestrator.orchestrator import CopilotOrchestrator
 from orchestrators.copilot_orchestrator.state import CopilotState

@@ -1,1 +1,4 @@
-"""common/events/handlers package"""
+"""handlers 事件处理器包。
+
+包含各类领域事件的具体处理逻辑，如缺陷事件处理、CAPA事件处理和报告事件处理。
+"""

@@ -1,18 +1,27 @@
-"""Capture screenshots of the running Quality AI Copilot frontend.
+"""前端页面截图捕获脚本。
 
-Usage:
-    1. Start the backend:  python -m apps.api.main
-    2. Start the frontend: cd frontend && npm run dev
-    3. Run this script:    python scripts/capture_screenshots.py
+通过 Playwright 无头浏览器自动截取 Quality AI Copilot 前端各页面的截图，
+用于文档、演示和测试记录。
 
-Requires:
+截图页面:
+    - dashboard: 仪表盘主页 (/dashboard)
+    - rca-graph: 根因分析页面 (/rca)
+    - copilot-chat: AI Copilot 对话页面 (/copilot)
+    - evaluation: 报告评估页面 (/report)
+
+输出目录: docs/screenshots/
+
+使用方法:
+    1. 启动后端:  python -m apps.api.main
+    2. 启动前端:  cd frontend && npm run dev
+    3. 运行脚本:  python scripts/capture_screenshots.py
+
+环境变量:
+    BASE_URL: 前端地址，默认 http://localhost:3000
+
+依赖:
     pip install playwright
     playwright install chromium
-
-Usage:
-    1. Start backend:  python -m apps.api.main
-    2. Start frontend: cd frontend && npm run dev
-    3. Run this script: python scripts/capture_screenshots.py
 """
 
 from __future__ import annotations
@@ -24,6 +33,27 @@ from pathlib import Path
 
 
 def capture_with_playwright():
+    """使用 Playwright 无头浏览器捕获前端各页面的截图。
+
+    使用 Chromium 无头模式，以 2x 设备像素比 (Retina) 截取 1440x900 视口的页面。
+    每个页面等待网络空闲后额外等待 1 秒以确保内容渲染完毕。
+
+    截取的页面:
+        - /dashboard -> dashboard.png
+        - /rca -> rca-graph.png
+        - /copilot -> copilot-chat.png
+        - /report -> evaluation.png
+
+    输出路径: {project_root}/docs/screenshots/
+
+    错误处理:
+        单个页面截图失败时会打印 SKIP 信息，不会中断其他页面的截图。
+
+    注意:
+        - 需要 Playwright 和 Chromium 已安装
+        - 需要前端服务在 BASE_URL 上运行
+        - 使用 --no-sandbox 参数以兼容 Docker 环境
+    """
     from playwright.sync_api import sync_playwright
 
     base_url = os.environ.get("BASE_URL", "http://localhost:3000")

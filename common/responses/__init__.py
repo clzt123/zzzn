@@ -1,1 +1,4 @@
-"""common/responses package"""
+"""responses 响应包。
+
+提供统一的 API 响应格式，包括成功和错误响应的标准化封装。
+"""

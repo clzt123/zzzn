@@ -1,1 +1,5 @@
-# domain/report/__init__.py
+"""domain.report 包 -- 报告生成领域模块。
+
+提供质量报告生成相关的领域实体和枚举定义，
+支持8D报告、SCAR、MRB和日报等多种质量报告格式。
+"""

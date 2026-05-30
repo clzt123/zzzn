@@ -1,14 +1,18 @@
-"""tools package — Tool Registry, base definitions, and all tool implementations"""
+"""工具模块。
+
+提供工具注册表（ToolRegistry）、基础定义（ToolDefinition）和所有工具实现。
+工具按类别组织：graph_tools、rag_tools、sql_tools、mes_tools、alert_tools。
+"""
 
 from tools.base import ToolDefinition, ToolPurity, RetryPolicy
 from tools.registry import ToolRegistry, ToolExecutionContext
 
 
 def register_all_tools() -> None:
-    """Register all tools across all categories.
+    """注册所有类别的工具。
 
-    Called during application startup (Phase 7 wiring).
-    Each tool category's __init__ module registers its own tools.
+    在应用启动时调用（Phase 7 接线阶段）。
+    每个工具类别的 __init__ 模块负责注册自己的工具。
     """
     from tools.graph_tools import register_graph_tools
     from tools.rag_tools import register_rag_tools

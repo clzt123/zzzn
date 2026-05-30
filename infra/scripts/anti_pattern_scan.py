@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
-"""scripts/anti_pattern_scan.py — detect architecture violations and anti-patterns.
+"""anti_pattern_scan.py — 架构违规与反模式检测工具
 
-Checks:
-1. Cross-layer imports (Router → Repository, Tool → Repository, etc.)
-2. Missing Typed Schema (AI outputs without Pydantic)
-3. Service layer committing transactions (should be ApplicationService)
-4. Repository without factory_id filter
-5. Tool calling Repository directly
+静态分析 Python 代码库，检测违反分层架构设计的代码模式。通过 AST 解析
+检查跨层导入违规，确保代码遵循整洁架构 (Clean Architecture) 的分层原则。
 
-Exit code 0 = clean, 1 = violations found.
+检测规则:
+    1. 跨层导入检查 (Cross-layer imports):
+       - ROUTER_CALLS_REPOSITORY: Router 层直接导入 Repository 层
+       - ROUTER_CALLS_ORCHESTRATOR: Router 层直接导入 Orchestrator 层
+       - ROUTER_CALLS_SERVICE: Router 层直接导入 Service 层
+       - TOOL_CALLS_REPOSITORY: Tool 层直接导入 Repository 层
+       - ORCHESTRATOR_CALLS_REPOSITORY: Orchestrator 层直接导入 Repository 层
+
+    2. Typed Schema 检查: 确保 schemas/ 目录下所有文件定义了 Pydantic BaseModel
+
+豁免规则:
+    某些基础设施/横切关注点文件可通过 EXEMPT_FILES 配置豁免特定规则。
+
+退出码:
+    0 = 无违规，代码库架构清洁
+    1 = 发现违规，需修复
 """
 from __future__ import annotations
 
@@ -22,6 +33,16 @@ PROJECT_ROOT = Path(__file__).parent.parent
 
 @dataclass
 class Violation:
+    """架构违规记录。
+
+    描述一条检测到的架构违规信息。
+
+    属性:
+        rule: 违规规则名称（如 "ROUTER_CALLS_REPOSITORY"）。
+        file: 违规所在的文件路径（相对于项目根目录）。
+        line: 违规所在的行号。
+        message: 违规的详细描述信息。
+    """
     rule: str
     file: str
     line: int
@@ -30,24 +51,40 @@ class Violation:
 
 @dataclass
 class ScanResult:
+    """扫描结果汇总。
+
+    聚合所有检测到的架构违规信息。
+
+    属性:
+        violations: 检测到的违规列表。
+        files_scanned: 扫描的文件总数。
+
+    属性 (计算):
+        is_clean: 是否无违规，即 violations 列表为空。
+    """
     violations: list[Violation] = field(default_factory=list)
     files_scanned: int = 0
 
     @property
     def is_clean(self) -> bool:
+        """检查扫描结果是否完全清洁（无违规）。
+
+        返回:
+            bool: 无违规时返回 True，否则返回 False。
+        """
         return len(self.violations) == 0
 
 
-# Files exempt from certain rules (infrastructure/cross-cutting concerns)
+# 豁免特定规则的文件（基础设施/横切关注点）
 EXEMPT_FILES: dict[str, list[str]] = {
     "ROUTER_CALLS_SERVICE": [
-        "apps/api/routers/auth_router.py",  # Auth is infrastructure, not business layer
+        "apps/api/routers/auth_router.py",  # Auth 是基础设施，不是业务层
     ],
 }
 
-# Layer definitions — which imports are forbidden from which layers
+# 层定义 — 各层禁止的导入
 FORBIDDEN_IMPORTS: dict[str, list[tuple[str, str]]] = {
-    # Layer -> [(forbidden_module, rule_name)]
+    # 层 -> [(禁止的模块, 规则名称)]
     "tools/": [
         ("repositories.", "TOOL_CALLS_REPOSITORY"),
     ],
@@ -62,18 +99,36 @@ FORBIDDEN_IMPORTS: dict[str, list[tuple[str, str]]] = {
 }
 
 
-# Required typed schemas: directories that must contain Pydantic models
+# 必需的 typed schemas：必须包含 Pydantic 模型的目录
 TYPED_SCHEMA_RULES: list[dict] = [
     {
         "path": "schemas/",
         "check": "all",
-        "message": "All files in schemas/ must define at least one BaseModel",
+        "message": "schemas/ 目录下的所有文件必须定义至少一个 BaseModel",
     },
 ]
 
 
 def scan_file(filepath: Path) -> list[Violation]:
-    """Scan a single Python file for violations."""
+    """扫描单个 Python 文件的架构违规。
+
+    通过 AST 解析文件内容，提取所有 import 语句，
+    然后根据 FORBIDDEN_IMPORTS 规则检查是否存在跨层导入违规。
+
+    参数:
+        filepath: 要扫描的 Python 文件的绝对路径。
+
+    返回:
+        list[Violation]: 该文件中检测到的违规列表，无违规时返回空列表。
+
+    处理流程:
+        1. 读取文件源码
+        2. 通过 ast.parse 解析为 AST
+        3. 遍历 AST 节点提取所有 import 语句
+        4. 根据文件所在目录匹配对应的禁止导入规则
+        5. 检查是否有豁免规则适用
+        6. 返回匹配到的违规列表
+    """
     violations: list[Violation] = []
     rel_path = str(filepath.relative_to(PROJECT_ROOT)).replace("\\", "/")
 
@@ -94,11 +149,11 @@ def scan_file(filepath: Path) -> list[Violation]:
             if node.module:
                 imports.append((node.module, node.lineno))
 
-    # Check forbidden imports
+    # 检查禁止的导入
     for directory, rules in FORBIDDEN_IMPORTS.items():
         if rel_path.startswith(directory):
             for forbidden_module, rule_name in rules:
-                # Check exemptions
+                # 检查豁免
                 if rule_name in EXEMPT_FILES and rel_path in EXEMPT_FILES[rule_name]:
                     continue
                 for imp, lineno in imports:
@@ -115,7 +170,18 @@ def scan_file(filepath: Path) -> list[Violation]:
 
 
 def scan_project() -> ScanResult:
-    """Scan the entire project for architecture violations."""
+    """扫描整个项目的架构违规。
+
+    遍历所有预定义的源码目录，对每个 .py 文件调用 scan_file 进行检查。
+    跳过 `__init__.py` 等以双下划线开头的文件。
+
+    扫描的目录:
+        apps, common, domain, models, orchestrators, prompts,
+        query_dsl, repositories, schemas, services, tools
+
+    返回:
+        ScanResult: 包含所有违规记录和扫描文件总数的聚合结果。
+    """
     result = ScanResult()
 
     source_dirs = [
@@ -138,6 +204,19 @@ def scan_project() -> ScanResult:
 
 
 def main() -> int:
+    """反模式检测工具的主入口函数。
+
+    执行全项目扫描，按规则分组输出违规详情，并返回退出码。
+
+    输出格式:
+        1. 标题分隔线
+        2. 扫描文件总数
+        3. 按规则分组的违规列表（文件:行号 — 描述）
+        4. 违规总数
+
+    返回:
+        int: 退出码，0 表示无违规（代码库架构清洁），1 表示发现违规需修复。
+    """
     print("=" * 60)
     print("Quality AI Copilot — Anti-Pattern Scan")
     print("=" * 60)
@@ -150,7 +229,7 @@ def main() -> int:
         print("No architecture violations found.")
         return 0
 
-    # Group violations by rule
+    # 按规则分组违规
     by_rule: dict[str, list[Violation]] = {}
     for v in result.violations:
         by_rule.setdefault(v.rule, []).append(v)

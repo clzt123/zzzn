@@ -39,8 +39,8 @@ async def on_capa_closed(event: CAPAClosedEvent) -> None:
         },
     )
 
-    # Schedule 30-day effectiveness verification
-    # In production, this would schedule a follow-up task
+    # 安排30天有效性验证
+    # 在生产环境中，这会安排一个后续任务
     logger.info(
         "CAPA effectiveness verification scheduled",
         extra={"capa_id": capa_id, "verify_at": "30_days", "factory_id": factory_id},

@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from repositories.query_dsl.registry import QueryRegistry, QueryTemplate
 
 # ---------------------------------------------------------------------------
-# Parameter schemas
+# 参数模式
 # ---------------------------------------------------------------------------
 
 

@@ -42,7 +42,7 @@ def check_overdue_capas(self, factory_id: str = "lonhua"):
     """Periodic task: check for overdue CAPAs and dispatch alerts."""
     logger.info("Checking overdue CAPAs", extra={"factory_id": factory_id})
     try:
-        # Placeholder: wired to CAPAService in Phase 7 integration
+        # 占位符：在第7阶段集成时连接到CAPAService
         overdue_count = 0
         if overdue_count > 0:
             dispatch_risk_alert.delay(
@@ -70,7 +70,7 @@ def check_spc_alerts(self, line: str, factory_id: str):
     """
     logger.info("Checking SPC alerts", extra={"line": line, "factory_id": factory_id})
     try:
-        # Placeholder: wired to SPC data source in Phase 7
+        # 占位符：在第7阶段连接到SPC数据源
         return {"status": "checked", "line": line, "spc_in_control": True, "factory_id": factory_id}
     except Exception as exc:
         raise self.retry(exc=exc)

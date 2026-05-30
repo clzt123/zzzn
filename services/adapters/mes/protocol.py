@@ -1,7 +1,7 @@
-"""adapters/mes/protocol.py â?MES Adapter Protocol (v1.0.0)
+"""
 
 The contract that every MES adapter must fulfill.
-Uses typing.Protocol for structural subtyping â?no inheritance required,
+Uses typing.Protocol for structural subtyping no inheritance required,
 but adapters SHOULD extend BaseMESAdapter for timeout/retry/circuit behavior.
 """
 from typing import Protocol, runtime_checkable

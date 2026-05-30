@@ -1,4 +1,4 @@
-"""adapters/mes/base.py â?BaseMESAdapter with timeout/retry/circuit breaker (v1.0.0)
+"""
 
 Provides infrastructure behavior that all MES adapters inherit:
 - Configurable timeout per request
@@ -56,6 +56,16 @@ class BaseMESAdapter(ABC):
         circuit_breaker_threshold: int = 5,
         circuit_breaker_recovery_seconds: float = 60.0,
     ):
+        """初始化 MES 适配器基类，配置弹性参数。
+
+        Args:
+            adapter_name: 适配器名称（如 foxconn、dispatch、mock）。
+            factory_id: 绑定的工厂标识符。
+            timeout_seconds: 每次请求的超时时间（秒），默认 30.0。
+            max_retries: 最大重试次数，默认 3。
+            circuit_breaker_threshold: 熔断器打开前的连续失败阈值，默认 5。
+            circuit_breaker_recovery_seconds: 熔断器恢复探测间隔（秒），默认 60.0。
+        """
         self._adapter_name = adapter_name
         self._factory_id = factory_id
         self._timeout = timeout_seconds
@@ -139,7 +149,7 @@ class BaseMESAdapter(ABC):
             if attempt <= self._max_retries:
                 delay = self._backoff_delay(attempt)
                 logger.warning(
-                    "[%s][%s] %s attempt=%d failed: %s â?retrying in %.1fs",
+                    "[%s][%s] %s attempt=%d failed: %s retrying in %.1fs",
                     self._adapter_name,
                     self._factory_id,
                     operation,
@@ -153,7 +163,16 @@ class BaseMESAdapter(ABC):
         raise last_exception  # type: ignore[misc]
 
     def _backoff_delay(self, attempt: int) -> float:
-        """Exponential backoff with jitter: base * 2^attempt + random."""
+        """计算指数退避延迟时间（含随机抖动）。
+
+        退避公式：base * 2^attempt + random(0, delay*0.3)，最大不超过 30 秒。
+
+        Args:
+            attempt: 当前重试次数（从 1 开始）。
+
+        Returns:
+            float: 等待延迟秒数。
+        """
         base = 1.0
         delay = base * (2 ** attempt)
         jitter = random.uniform(0, delay * 0.3)
@@ -162,37 +181,51 @@ class BaseMESAdapter(ABC):
     # ── Circuit Breaker ─────────────────────────────────────────
 
     def _check_circuit_breaker(self, operation: str) -> None:
+        """检查熔断器状态，决定是否允许请求通过。
+
+        如果熔断器打开且恢复时间未到，抛出 MESCircuitBreakerOpenError；
+        如果恢复时间已到，进入半开状态并允许一次探测请求。
+
+        Args:
+            operation: 操作名称，用于错误消息。
+
+        Raises:
+            MESCircuitBreakerOpenError: 熔断器处于打开状态且尚未达到恢复时间。
+        """
         if not self._circuit_open:
             return
 
         elapsed = time.monotonic() - self._last_failure_time
         if elapsed >= self._cb_recovery:
-            # Enter half-open state â?allow one probe request
+            # Enter half-open state allow one probe request
             self._circuit_open = False
             logger.info(
-                "[%s][%s] Circuit breaker half-open â?probing",
+                "[%s][%s] Circuit breaker half-open probing",
                 self._adapter_name,
                 self._factory_id,
             )
         else:
             raise MESCircuitBreakerOpenError(
-                f"Circuit open for {operation} â?"
+                f"Circuit open for {operation} "
                 f"retry in {self._cb_recovery - elapsed:.0f}s",
                 adapter_name=self._adapter_name,
                 factory_id=self._factory_id,
             )
 
     def _on_success(self) -> None:
+        """请求成功时的回调：重置失败计数和熔断器状态。"""
         self._failure_count = 0
         self._circuit_open = False
 
     def _on_failure(self) -> None:
+        """请求失败时的回调：递增失败计数，达到阈值后打开熔断器。"""
+
         self._failure_count += 1
         self._last_failure_time = time.monotonic()
         if self._failure_count >= self._cb_threshold:
             self._circuit_open = True
             logger.error(
-                "[%s][%s] Circuit breaker OPEN â?%d consecutive failures",
+                "[%s][%s] Circuit breaker OPEN %d consecutive failures",
                 self._adapter_name,
                 self._factory_id,
                 self._failure_count,

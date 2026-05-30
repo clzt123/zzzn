@@ -28,7 +28,7 @@ async def on_report_generated(event: ReportGeneratedEvent) -> None:
     report_type = event.payload.get("report_type")
     factory_id = event.payload.get("factory_id")
 
-    # Auto-distribute daily briefs
+    # 自动分发每日简报
     if report_type == "daily_brief":
         try:
             from apps.worker.tasks.brief_tasks import distribute_daily_brief

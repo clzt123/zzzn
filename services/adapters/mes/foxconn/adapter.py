@@ -1,14 +1,4 @@
-"""adapters/mes/foxconn/adapter.py â?Foxconn MES real adapter (v1.0.0)
-
-Real MES integration via httpx.AsyncClient with full resilience patterns.
-All 11 protocol methods implemented. Each call wrapped in _call_with_resilience().
-Bearer token auth, Foxconn-specific field mapping, factory_id propagation.
-
-Configuration from environment:
-    FOXCONN_MES_BASE_URL  â?API base URL
-    FOXCONN_MES_API_KEY   â?Bearer token
-    FOXCONN_MES_TIMEOUT   â?Request timeout seconds (default: 30)
-"""
+"""Foxconn MES adapter with full resilience patterns (circuit breaker, retry, timeout)."""
 from __future__ import annotations
 
 import os
@@ -42,9 +32,18 @@ from services.adapters.mes.models import (
 
 
 class FoxconnMESAdapter(BaseMESAdapter):
-    """Foxconn MES real adapter â?production-grade HTTP integration."""
+    """Foxconn MES adapter with full resilience patterns.
 
-    def __init__(self, factory_id: str):
+    Reads API configuration from environment variables:
+        FOXCONN_MES_BASE_URL - API base URL
+        FOXCONN_MES_API_KEY  - Bearer authentication token
+        FOXCONN_MES_TIMEOUT  - Request timeout in seconds, default 30
+
+    Args:
+        factory_id: Bound factory identifier.
+    """
+
+    def __init__(self, factory_id: str = "lonhua"):
         super().__init__(
             adapter_name="foxconn",
             factory_id=factory_id,
@@ -58,7 +57,11 @@ class FoxconnMESAdapter(BaseMESAdapter):
         self._client: httpx.AsyncClient | None = None
 
     async def _get_client(self) -> httpx.AsyncClient:
-        """Lazy-init httpx client with auth headers."""
+        """懒初始化 httpx 异步客户端，配置认证头和超时设置。
+
+        Returns:
+            httpx.AsyncClient: 配置好的 HTTP 异步客户端。
+        """
         if self._client is None:
             self._client = httpx.AsyncClient(
                 base_url=self._base_url,
@@ -81,7 +84,18 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Helpers ────────────────────────────────────────────────────
 
     async def _get(self, path: str, params: dict | None = None) -> dict:
-        """GET with resilience, returning parsed JSON."""
+        """发送带弹性的 GET 请求，返回解析后的 JSON。
+
+        Args:
+            path: API 路径。
+            params: 可选的查询参数字典。
+
+        Returns:
+            dict: 解析后的 JSON 响应。
+
+        Raises:
+            MESAdapterError: 请求失败时抛出相应异常。
+        """
         async def _do():
             client = await self._get_client()
             resp = await client.get(path, params=params)
@@ -90,7 +104,18 @@ class FoxconnMESAdapter(BaseMESAdapter):
         return await self._call_with_resilience(f"GET {path}", _do)
 
     async def _post(self, path: str, body: dict | None = None) -> dict:
-        """POST with resilience, returning parsed JSON."""
+        """发送带弹性的 POST 请求，返回解析后的 JSON。
+
+        Args:
+            path: API 路径。
+            body: 可选的请求体字典。
+
+        Returns:
+            dict: 解析后的 JSON 响应。
+
+        Raises:
+            MESAdapterError: 请求失败时抛出相应异常。
+        """
         async def _do():
             client = await self._get_client()
             resp = await client.post(path, json=body)
@@ -99,7 +124,19 @@ class FoxconnMESAdapter(BaseMESAdapter):
         return await self._call_with_resilience(f"POST {path}", _do)
 
     def _handle_response(self, resp: httpx.Response) -> dict:
-        """Map HTTP status to exceptions; return parsed JSON on success."""
+        """将 HTTP 状态码映射为异常，成功时返回解析后的 JSON。
+
+        Args:
+            resp: httpx 响应对象。
+
+        Returns:
+            dict: 解析后的 JSON 响应体。
+
+        Raises:
+            MESAuthenticationError: HTTP 401 认证失败。
+            MESRateLimitError: HTTP 429 请求频率超限。
+            MESConnectionError: HTTP 4xx/5xx 客户端或服务端错误。
+        """
         if resp.status_code == 401:
             raise MESAuthenticationError(
                 "Foxconn MES authentication failed",
@@ -129,7 +166,14 @@ class FoxconnMESAdapter(BaseMESAdapter):
 
     @staticmethod
     def _parse_iso(ts: str | None) -> datetime | None:
-        """Safely parse an ISO-8601 timestamp string."""
+        """安全地解析 ISO-8601 格式的时间戳字符串。
+
+        Args:
+            ts: ISO-8601 格式的时间戳字符串，可为 None。
+
+        Returns:
+            datetime | None: 解析后的 datetime 对象，解析失败或输入为 None 时返回 None。
+        """
         if not ts:
             return None
         try:
@@ -140,6 +184,11 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Health / Metadata ─────────────────────────────────────────
 
     async def health_check(self) -> bool:
+        """检查 Foxconn MES API 的可达性和认证状态。
+
+        Returns:
+            bool: API 可达且认证成功返回 True，否则返回 False。
+        """
         try:
             await self._get("/health")
             return True
@@ -147,17 +196,39 @@ class FoxconnMESAdapter(BaseMESAdapter):
             return False
 
     async def get_schema_version(self) -> str:
+        """返回 Foxconn MES API 的模式版本。
+
+        Returns:
+            str: API 模式版本字符串。
+        """
         return "foxconn-mes-v2.1"
 
     # ── Work Orders ───────────────────────────────────────────────
 
     async def get_work_order(self, work_order_id: str) -> WorkOrder:
+        """根据工单 ID 获取单个工单详情。
+
+        Args:
+            work_order_id: 工单标识符。
+
+        Returns:
+            WorkOrder: 工单 DTO 对象。
+        """
         data = await self._get(f"/api/work-orders/{work_order_id}")
         return self._map_work_order(data)
 
     async def list_work_orders(
         self, production_line: str = "", limit: int = 100
     ) -> list[WorkOrder]:
+        """列出活跃的工单，可按产线过滤。
+
+        Args:
+            production_line: 产线名称，为空时不过滤。
+            limit: 返回的最大记录数，默认 100。
+
+        Returns:
+            list[WorkOrder]: 工单 DTO 列表。
+        """
         params: dict[str, Any] = {"limit": limit}
         if production_line:
             params["line"] = production_line
@@ -166,6 +237,17 @@ class FoxconnMESAdapter(BaseMESAdapter):
         return [self._map_work_order(item) for item in items]
 
     def _map_work_order(self, raw: dict) -> WorkOrder:
+        """将 Foxconn MES 原始工单数据映射为统一 WorkOrder DTO。
+
+        Args:
+            raw: Foxconn MES API 返回的原始 JSON 字典。
+
+        Returns:
+            WorkOrder: 统一工单 DTO 对象。
+
+        Raises:
+            MESDataMappingError: 字段映射失败时抛出。
+        """
         try:
             from services.adapters.mes.foxconn.field_mapping import (
                 FOXCONN_WO_ID, FOXCONN_WO_PRODUCT, FOXCONN_WO_LINE,
@@ -195,12 +277,30 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Defects ───────────────────────────────────────────────────
 
     async def get_defect(self, defect_id: str) -> DefectRecord:
+        """根据缺陷 ID 获取单个缺陷记录。
+
+        Args:
+            defect_id: 缺陷标识符。
+
+        Returns:
+            DefectRecord: 缺陷记录 DTO 对象。
+        """
         data = await self._get(f"/api/defects/{defect_id}")
         return self._map_defect(data)
 
     async def list_defects(
         self, work_order_id: str = "", station: str = "", limit: int = 100
     ) -> list[DefectRecord]:
+        """列出缺陷记录，可按工单或工位过滤。
+
+        Args:
+            work_order_id: 工单 ID 过滤条件，为空时不过滤。
+            station: 工位名称过滤条件，为空时不过滤。
+            limit: 返回的最大记录数，默认 100。
+
+        Returns:
+            list[DefectRecord]: 缺陷记录 DTO 列表。
+        """
         params: dict[str, Any] = {"limit": limit}
         if work_order_id:
             params["workOrderId"] = work_order_id
@@ -211,6 +311,17 @@ class FoxconnMESAdapter(BaseMESAdapter):
         return [self._map_defect(item) for item in items]
 
     def _map_defect(self, raw: dict) -> DefectRecord:
+        """将 Foxconn MES 原始缺陷数据映射为统一 DefectRecord DTO。
+
+        Args:
+            raw: Foxconn MES API 返回的原始 JSON 字典。
+
+        Returns:
+            DefectRecord: 统一缺陷记录 DTO 对象。
+
+        Raises:
+            MESDataMappingError: 字段映射失败时抛出。
+        """
         try:
             from services.adapters.mes.foxconn.field_mapping import (
                 FOXCONN_DEFECT_ID, FOXCONN_DEFECT_CODE, FOXCONN_DEFECT_STATION,
@@ -245,12 +356,30 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Inspections ───────────────────────────────────────────────
 
     async def get_inspection(self, inspection_id: str) -> InspectionRecord:
+        """根据检验 ID 获取单个检验记录。
+
+        Args:
+            inspection_id: 检验记录标识符。
+
+        Returns:
+            InspectionRecord: 检验记录 DTO 对象。
+        """
         data = await self._get(f"/api/inspections/{inspection_id}")
         return self._map_inspection(data)
 
     async def list_inspections(
         self, work_order_id: str = "", inspection_type: str = "", limit: int = 100
     ) -> list[InspectionRecord]:
+        """列出检验记录，可按工单或检验类型过滤。
+
+        Args:
+            work_order_id: 工单 ID 过滤条件，为空时不过滤。
+            inspection_type: 检验类型过滤条件（AOI、SPI 等），为空时不过滤。
+            limit: 返回的最大记录数，默认 100。
+
+        Returns:
+            list[InspectionRecord]: 检验记录 DTO 列表。
+        """
         params: dict[str, Any] = {"limit": limit}
         if work_order_id:
             params["workOrderId"] = work_order_id
@@ -261,6 +390,17 @@ class FoxconnMESAdapter(BaseMESAdapter):
         return [self._map_inspection(item) for item in items]
 
     def _map_inspection(self, raw: dict) -> InspectionRecord:
+        """将 Foxconn MES 原始检验数据映射为统一 InspectionRecord DTO。
+
+        Args:
+            raw: Foxconn MES API 返回的原始 JSON 字典。
+
+        Returns:
+            InspectionRecord: 统一检验记录 DTO 对象。
+
+        Raises:
+            MESDataMappingError: 字段映射失败时抛出。
+        """
         try:
             from services.adapters.mes.foxconn.field_mapping import (
                 FOXCONN_INSP_ID, FOXCONN_INSP_TYPE, FOXCONN_INSP_WO,
@@ -301,10 +441,29 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Material ──────────────────────────────────────────────────
 
     async def get_material_lot(self, lot_number: str) -> MaterialLot:
+        """根据批次号获取物料批次信息。
+
+        Args:
+            lot_number: 物料批次号。
+
+        Returns:
+            MaterialLot: 物料批次 DTO 对象。
+        """
         data = await self._get(f"/api/material-lots/{lot_number}")
         return self._map_material_lot(data)
 
     def _map_material_lot(self, raw: dict) -> MaterialLot:
+        """将 Foxconn MES 原始物料批次数据映射为统一 MaterialLot DTO。
+
+        Args:
+            raw: Foxconn MES API 返回的原始 JSON 字典。
+
+        Returns:
+            MaterialLot: 统一物料批次 DTO 对象。
+
+        Raises:
+            MESDataMappingError: 字段映射失败时抛出。
+        """
         try:
             from services.adapters.mes.foxconn.field_mapping import (
                 FOXCONN_LOT_NUMBER, FOXCONN_LOT_MATERIAL, FOXCONN_LOT_SUPPLIER,
@@ -334,12 +493,28 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Equipment ─────────────────────────────────────────────────
 
     async def get_equipment_status(self, equipment_id: str) -> EquipmentStatus:
+        """获取指定设备的当前状态。
+
+        Args:
+            equipment_id: 设备标识符。
+
+        Returns:
+            EquipmentStatus: 设备状态 DTO 对象。
+        """
         data = await self._get(f"/api/equipment/{equipment_id}")
         return self._map_equipment(data)
 
     async def list_equipment(
         self, production_line: str = ""
     ) -> list[EquipmentStatus]:
+        """列出设备状态，可按产线过滤。
+
+        Args:
+            production_line: 产线名称，为空时返回所有设备。
+
+        Returns:
+            list[EquipmentStatus]: 设备状态 DTO 列表。
+        """
         params: dict[str, Any] = {}
         if production_line:
             params["line"] = production_line
@@ -348,6 +523,17 @@ class FoxconnMESAdapter(BaseMESAdapter):
         return [self._map_equipment(item) for item in items]
 
     def _map_equipment(self, raw: dict) -> EquipmentStatus:
+        """将 Foxconn MES 原始设备数据映射为统一 EquipmentStatus DTO。
+
+        Args:
+            raw: Foxconn MES API 返回的原始 JSON 字典。
+
+        Returns:
+            EquipmentStatus: 统一设备状态 DTO 对象。
+
+        Raises:
+            MESDataMappingError: 字段映射失败时抛出。
+        """
         try:
             from services.adapters.mes.foxconn.field_mapping import (
                 FOXCONN_EQ_ID, FOXCONN_EQ_TYPE, FOXCONN_EQ_LINE,
@@ -375,11 +561,30 @@ class FoxconnMESAdapter(BaseMESAdapter):
     # ── Traceability ──────────────────────────────────────────────
 
     async def trace_material(self, lot_number: str) -> list[TraceRecord]:
+        """追溯物料批次在整个生产过程中的流转记录。
+
+        Args:
+            lot_number: 物料批次号。
+
+        Returns:
+            list[TraceRecord]: 物料追溯记录列表。
+        """
         data = await self._get(f"/api/trace/{lot_number}")
         items = data if isinstance(data, list) else data.get("data", [])
         return [self._map_trace(item) for item in items]
 
     def _map_trace(self, raw: dict) -> TraceRecord:
+        """将 Foxconn MES 原始追溯数据映射为统一 TraceRecord DTO。
+
+        Args:
+            raw: Foxconn MES API 返回的原始 JSON 字典。
+
+        Returns:
+            TraceRecord: 统一追溯记录 DTO 对象。
+
+        Raises:
+            MESDataMappingError: 字段映射失败时抛出。
+        """
         try:
             from services.adapters.mes.foxconn.field_mapping import (
                 FOXCONN_TRACE_ID, FOXCONN_TRACE_WO, FOXCONN_TRACE_BATCH,

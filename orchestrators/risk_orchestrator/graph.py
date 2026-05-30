@@ -1,9 +1,9 @@
-"""Risk assessment LangGraph workflow.
+"""风险评估 LangGraph 工作流图定义。
 
-Three-node pipeline:
-1. collect_data_node  — parallel tool calls (SQL + Graph + RAG)
-2. assess_risk_node   — deep reasoning risk level determination
-3. generate_alerts_node — structured alerts + preventive actions
+三节点流水线:
+1. collect_data_node  — 并行工具调用（SQL + Graph + RAG）
+2. assess_risk_node   — 深度推理确定风险等级
+3. generate_alerts_node — 生成结构化告警和预防措施
 """
 
 import asyncio
@@ -25,10 +25,17 @@ from tools.registry import ToolExecutionContext, ToolRegistry
 # ---------------------------------------------------------------------------
 
 def _parse_json_response(raw: str, default: dict | None = None) -> dict:
-    """Best-effort JSON extraction from an LLM response.
+    """从 LLM 响应中尽力提取 JSON 对象。
 
-    Some reasoning models wrap JSON in markdown fences or emit trailing
-    commentary.  This helper strips those artifacts before parsing.
+    某些推理模型会将 JSON 包裹在 markdown 代码块中或在末尾附加说明文字。
+    此辅助函数在解析前剥离这些多余内容。
+
+    Args:
+        raw: LLM 的原始文本响应。
+        default: 解析失败时返回的默认字典。
+
+    Returns:
+        解析后的 JSON 字典，或解析失败时的默认值。
     """
     if default is None:
         default = {}
@@ -64,13 +71,20 @@ def _parse_json_response(raw: str, default: dict | None = None) -> dict:
 # ---------------------------------------------------------------------------
 
 async def collect_data_node(state: RiskState, config: RunnableConfig) -> dict:
-    """Gather defect stats, equipment history, and FMEA knowledge in parallel.
+    """并行收集缺陷统计、设备历史和 FMEA 知识。
 
-    Executes three tool calls via ToolRegistry:
+    通过 ToolRegistry 执行三个工具调用:
 
-    * ``sql.query_executor`` — defect trend by station
-    * ``graph.equipment_risk`` — equipment defect history
-    * ``rag.fmea_search`` — FMEA knowledge base
+    * ``sql.query_executor`` — 按工位查询缺陷趋势
+    * ``graph.equipment_risk`` — 设备缺陷历史
+    * ``rag.fmea_search`` — FMEA 知识库检索
+
+    Args:
+        state: 风险工作流状态，包含 production_line 和 time_window_days。
+        config: LangGraph 运行配置，包含 ToolExecutionContext。
+
+    Returns:
+        包含 defect_stats、equipment_history、fmea_context 和 error 的字典。
     """
     context: ToolExecutionContext = config["configurable"]["context"]
     production_line = state.get("production_line", "")
@@ -132,7 +146,19 @@ async def collect_data_node(state: RiskState, config: RunnableConfig) -> dict:
 
 
 async def assess_risk_node(state: RiskState, config: RunnableConfig) -> dict:
-    """Call deepseek-reasoner to determine risk level from collected data."""
+    """调用推理模型根据收集的数据确定风险等级。
+
+    使用 deepseek-reasoner 模型综合分析缺陷趋势、设备历史和 FMEA 知识，
+    输出风险等级、评估说明、可能的缺陷和受影响产线。
+
+    Args:
+        state: 风险工作流状态，包含已收集的数据。
+        config: LangGraph 运行配置，包含 llm_service 和 model_router。
+
+    Returns:
+        包含 risk_level、risk_assessment、probable_defects、affected_lines、
+        cpk_value 和 spc_in_control 的字典。
+    """
     llm = config["configurable"]["llm_service"]
     router = config["configurable"]["model_router"]
 
@@ -173,7 +199,17 @@ async def assess_risk_node(state: RiskState, config: RunnableConfig) -> dict:
 
 
 async def generate_alerts_node(state: RiskState, config: RunnableConfig) -> dict:
-    """Generate structured alerts and preventive actions via deepseek-chat."""
+    """根据风险评估结果生成结构化告警和预防措施。
+
+    使用 deepseek-chat 将风险评估结果转换为具体的告警项和可执行的预防措施建议。
+
+    Args:
+        state: 风险工作流状态，包含风险评估结果。
+        config: LangGraph 运行配置，包含 llm_service 和 model_router。
+
+    Returns:
+        包含 alerts 和 preventive_actions 的字典。
+    """
     llm = config["configurable"]["llm_service"]
     router = config["configurable"]["model_router"]
 
@@ -217,7 +253,16 @@ async def generate_alerts_node(state: RiskState, config: RunnableConfig) -> dict
 # ---------------------------------------------------------------------------
 
 def _should_continue_after_collect(state: RiskState) -> str:
-    """Route to assess_risk_node unless an error has already been recorded."""
+    """根据数据收集结果决定是否继续风险评估流程。
+
+    如果数据收集阶段出现错误，直接结束工作流。
+
+    Args:
+        state: 风险工作流状态。
+
+    Returns:
+        "assess_risk" 继续评估，或 "end" 结束工作流。
+    """
     if state.get("error"):
         return "end"
     return "assess_risk"
@@ -228,11 +273,16 @@ def _should_continue_after_collect(state: RiskState) -> str:
 # ---------------------------------------------------------------------------
 
 def _normalise_to_list(value: object) -> list[dict]:
-    """Ensure the value is a list of dicts.
+    """确保数值为字典列表格式。
 
-    Some tools (e.g. ``sql.query_executor``) return a single dict with
-    ``query_name``, ``template``, ``params``, ``status`` rather than a
-    list of rows.  We handle both forms here.
+    某些工具（如 ``sql.query_executor``）返回单个包含 query_name、template、
+    params、status 的字典而非行列表。此函数统一处理两种格式。
+
+    Args:
+        value: 待规范化的原始值。
+
+    Returns:
+        规范化后的字典列表。
     """
     if isinstance(value, list):
         return value
@@ -243,14 +293,29 @@ def _normalise_to_list(value: object) -> list[dict]:
 
 
 def _normalise_str_list(value: object) -> list[str]:
-    """Normalise mixed list to a list of strings."""
+    """将混合类型的列表规范化为字符串列表。
+
+    Args:
+        value: 待规范化的原始值。
+
+    Returns:
+        字符串列表，如果输入不是列表则返回空列表。
+    """
     if not isinstance(value, list):
         return []
     return [str(item) for item in value]
 
 
 def _normalise_alerts(raw_alerts: object) -> list[dict]:
-    """Ensure each alert dict has the expected keys with sensible defaults."""
+    """确保每个告警字典包含期望的键，并为缺失键提供合理默认值。
+
+    Args:
+        raw_alerts: 原始告警数据。
+
+    Returns:
+        规范化后的告警字典列表，每个告警包含 alarm_type、severity、
+        line、message 和 suggested_action。
+    """
     expected_keys = {"alarm_type", "severity", "line", "message", "suggested_action"}
     if not isinstance(raw_alerts, list):
         return []
@@ -271,15 +336,15 @@ def _normalise_alerts(raw_alerts: object) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def build_risk_graph() -> StateGraph:
-    """Construct the three-node risk assessment StateGraph.
+    """构建三节点风险评估 StateGraph。
 
-    Flow:
+    流程图:
 
         START
           |
     collect_data_node
           |
-     [has error?] ── yes ──> END
+     [has error?] -- yes --> END
           |
          no
           |
@@ -288,6 +353,9 @@ def build_risk_graph() -> StateGraph:
     generate_alerts_node
           |
          END
+
+    Returns:
+        已配置但未编译的 StateGraph 实例。
     """
     graph = StateGraph(RiskState)
 

@@ -1,4 +1,9 @@
-"""orchestrators/report_orchestrator/graph.py — 4-node report generation workflow"""
+"""报告生成工作流图定义。
+
+定义了报告生成编排器的 4 节点 LangGraph 工作流：
+数据收集、大纲生成、章节撰写和报告组装。
+"""
+
 import json
 import uuid
 from datetime import datetime, timezone
@@ -15,10 +20,17 @@ from services.model_router import ModelTarget
 
 
 async def collect_data_node(state: ReportState, config: RunnableConfig) -> dict:
-    """Collect defect stats, CAPA status, FMEA context, and risk assessment in parallel.
+    """并行收集缺陷统计、CAPA 状态、FMEA 上下文和风险评估数据。
 
-    Uses tools accessible via the ToolExecutionContext and registered services.
-    Falls back to placeholder data when services are not yet wired (Phase 7).
+    通过 ToolExecutionContext 和注册的服务工具收集数据。
+    当服务尚未接入时（Phase 7），回退到占位数据以保证工作流可运行。
+
+    Args:
+        state: 报告工作流状态，包含报告类型、缺陷代码、产线等信息。
+        config: LangGraph 运行配置，包含 ToolExecutionContext。
+
+    Returns:
+        包含 defect_data、capa_data、fmea_context 和 risk_assessment 的字典。
     """
     ctx = config["configurable"]["context"]
     report_type = state.get("report_type", "daily_brief")
@@ -110,7 +122,17 @@ async def collect_data_node(state: ReportState, config: RunnableConfig) -> dict:
 
 
 async def generate_outline_node(state: ReportState, config: RunnableConfig) -> dict:
-    """Use the LLM to generate a structured outline (list of sections) for the requested report type."""
+    """使用 LLM 生成报告的结构化大纲（章节列表）。
+
+    根据报告类型和已收集的数据摘要，通过 LLM 生成逻辑合理的章节结构。
+
+    Args:
+        state: 报告工作流状态，包含报告类型和已收集的数据。
+        config: LangGraph 运行配置，包含 llm_service 和 model_router。
+
+    Returns:
+        包含 sections（章节列表）和 model_used 的字典。
+    """
     llm = config["configurable"]["llm_service"]
     router = config["configurable"]["model_router"]
 
@@ -167,7 +189,18 @@ async def generate_outline_node(state: ReportState, config: RunnableConfig) -> d
 
 
 async def generate_sections_node(state: ReportState, config: RunnableConfig) -> dict:
-    """Generate content for each section of the report using the appropriate prompt template."""
+    """使用相应的提示词模板为报告的每个章节生成内容。
+
+    遍历大纲中的每个章节，根据报告类型选择对应的提示词模板，
+    通过 LLM 填充每个章节的专业内容。
+
+    Args:
+        state: 报告工作流状态，包含所有已收集的数据和章节大纲。
+        config: LangGraph 运行配置，包含 llm_service 和 model_router。
+
+    Returns:
+        包含 sections（已填充内容的章节列表）的字典。
+    """
     llm = config["configurable"]["llm_service"]
     router = config["configurable"]["model_router"]
 
@@ -210,7 +243,17 @@ async def generate_sections_node(state: ReportState, config: RunnableConfig) -> 
 
 
 async def assemble_report_node(state: ReportState, config: RunnableConfig) -> dict:
-    """Assemble the final report with metadata."""
+    """组装最终报告并添加元数据。
+
+    根据报告类型确定标题，汇总所有章节和元数据信息。
+
+    Args:
+        state: 报告工作流状态，包含所有已生成的章节和元数据。
+        config: LangGraph 运行配置。
+
+    Returns:
+        包含 report_title、model_used 和 error 的字典。
+    """
     report_type = state.get("report_type", "daily_brief")
     sections = state.get("sections", [])
 
@@ -234,7 +277,14 @@ async def assemble_report_node(state: ReportState, config: RunnableConfig) -> di
 
 
 def _fallback_outline(report_type: str) -> list[dict]:
-    """Return a sensible default outline when LLM outline generation fails."""
+    """当 LLM 大纲生成失败时，返回该报告类型的合理默认大纲。
+
+    Args:
+        report_type: 报告类型（"8d"、"scar"、"mrb"、"daily_brief"）。
+
+    Returns:
+        包含 heading 和 purpose 的章节字典列表。
+    """
     outlines = {
         "8d": [
             {"heading": "D0 — Plan", "purpose": "Define the 8D scope and plan"},
@@ -279,10 +329,12 @@ def _fallback_outline(report_type: str) -> list[dict]:
 
 
 def build_report_graph() -> StateGraph:
-    """Build the 4-node report generation workflow graph.
+    """构建 4 节点报告生成工作流图。
 
-    Workflow:
-      collect_data → generate_outline → generate_sections → assemble_report → END
+    工作流: collect_data -> generate_outline -> generate_sections -> assemble_report -> END
+
+    Returns:
+        已配置但未编译的 StateGraph 实例。
     """
     graph = StateGraph(ReportState)
 

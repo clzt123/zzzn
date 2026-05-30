@@ -65,18 +65,43 @@ except ImportError:
     logger.warning("Celery is not installed — worker tasks will not be available")
 
     class _FakeCelery:
-        """Fake Celery app for when Celery is not installed."""
+        """Celery 未安装时的虚假 Celery 应用，避免导入时崩溃。
+
+        Attributes:
+            tasks: 空任务注册表（dict）。
+            conf: 空的 Beat 调度配置命名空间。
+        """
+
         def task(self, *args, **kwargs):
+            """装饰器工厂：对装饰的函数不做任何包装，直接返回原函数。
+
+            Args:
+                *args: 位置参数（忽略）。
+                **kwargs: 关键字参数（忽略）。
+
+            Returns:
+                callable: 一个直接返回原函数的装饰器。
+            """
             def decorator(func):
                 return func
             return decorator
 
         @property
         def tasks(self):
+            """返回空任务注册表。
+
+            Returns:
+                dict: 空字典，表示无可用任务。
+            """
             return {}
 
         @property
         def conf(self):
+            """返回空的 Beat 调度配置。
+
+            Returns:
+                SimpleNamespace: 包含空 beat_schedule 的配置对象。
+            """
             from types import SimpleNamespace
             return SimpleNamespace(beat_schedule={})
 

@@ -1,4 +1,7 @@
-"""orchestrators/report_orchestrator/prompts.py — Specialized prompts per report type"""
+"""报告生成的专用提示词模板。
+
+包含报告大纲生成和各报告类型（8D、SCAR、MRB、每日简报）的章节撰写提示词模板。
+"""
 
 # ── Report outline generation prompt ────────────────────────────────────
 

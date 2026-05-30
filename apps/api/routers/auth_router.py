@@ -15,7 +15,7 @@ async def login(request: LoginRequest):
     In production, this validates credentials against a user database.
     For now, uses mock credentials for development.
     """
-    # Mock credential check — replace with real DB auth in production
+    # 模拟凭证检查 — 在生产环境中替换为真实数据库认证
     if request.username == "admin" and request.password == "admin123":
         from services.auth_service import AuthService
         auth = AuthService()

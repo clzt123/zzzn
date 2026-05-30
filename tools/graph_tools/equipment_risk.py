@@ -1,4 +1,8 @@
-"""tools/graph_tools/equipment_risk.py — Find defect patterns and risk history linked to specific equipment"""
+"""设备风险评估工具模块。
+
+在图数据库中查找与特定设备关联的缺陷模式和历史风险记录，
+评估设备相关的质量风险和维保需求。
+"""
 
 from pydantic import BaseModel, Field
 
@@ -8,6 +12,12 @@ from domain.quality.enums import UserRole
 
 
 class EquipmentRiskInput(BaseModel):
+    """设备风险评估工具输入参数。
+
+    Attributes:
+        equipment_code: 要分析风险的设备代码。
+        limit: 返回的缺陷记录数量上限（1-100）。
+    """
     equipment_code: str = Field(
         ..., min_length=1, description="Equipment code to analyze risk for"
     )
@@ -24,7 +34,17 @@ async def equipment_risk_tool_func(
     *,
     graph_service=None,
 ) -> list[dict]:
-    """Find defect patterns and risk history linked to specific equipment."""
+    """查找与特定设备关联的缺陷模式和历史风险记录。
+
+    Args:
+        params: 设备风险评估输入参数。
+        user_id: 用户 ID。
+        factory_id: 工厂 ID。
+        graph_service: 图服务（Phase 7 接线）。
+
+    Returns:
+        设备风险记录列表，或服务未接入时的占位结果。
+    """
     if graph_service is not None:
         return await graph_service.find_equipment_risk(
             params.equipment_code, params.limit
@@ -34,6 +54,7 @@ async def equipment_risk_tool_func(
 
 
 def register_equipment_risk_tool() -> None:
+    """向 ToolRegistry 注册设备风险评估工具。"""
     ToolRegistry.register(ToolDefinition(
         name="graph.equipment_risk",
         description="Find defect patterns and risk history linked to specific equipment to assess equipment-related quality risks and maintenance needs",

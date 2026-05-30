@@ -8,7 +8,20 @@ from tools.registry import ToolExecutionContext
 
 
 class RCAApplicationService:
+    """RCA（根因分析）应用服务，协调分析流程的事务边界与 DTO 组装。
+
+    Attributes:
+        uow_factory: 工作单元工厂函数。
+        orchestrator: RCA 编排器实例。
+    """
+
     def __init__(self, uow_factory, orchestrator: RCAOrchestrator):
+        """初始化 RCA 应用服务。
+
+        Args:
+            uow_factory: 工作单元工厂函数，接收 factory_id 返回 UnitOfWork。
+            orchestrator: RCAOrchestrator 编排器实例。
+        """
         self.uow_factory = uow_factory
         self.orchestrator = orchestrator
 
@@ -16,6 +29,20 @@ class RCAApplicationService:
         self, request: rca_schemas.RCAAnalyzeRequest,
         user_id: str, factory_id: str, roles: list[str]
     ) -> rca_schemas.RCAAnalyzeResponse:
+        """执行缺陷根因分析。
+
+        Args:
+            request: 分析请求，包含缺陷编码、症状等信息。
+            user_id: 当前用户 ID。
+            factory_id: 当前工厂 ID。
+            roles: 当前用户角色列表。
+
+        Returns:
+            RCAAnalyzeResponse: 分析结果，包含根因、置信度、相似案例和 CAPA 建议。
+
+        Raises:
+            BusinessException: 业务逻辑异常时抛出。
+        """
         context = ToolExecutionContext(
             user_id=user_id, factory_id=factory_id, user_roles=roles
         )

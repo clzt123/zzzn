@@ -1,9 +1,9 @@
-"""orchestrators/trace_orchestrator/graph.py — Trace workflow graph definition
+"""追溯工作流图定义。
 
-3-node workflow:
-  1. trace_graph_node   — call graph.batch_trace to traverse the Neo4j BOM graph
-  2. enrich_mes_node    — enrich with MES work order and material batch data
-  3. analyze_impact_node — LLM-driven containment scope, risk score, and actions
+3 节点工作流:
+  1. trace_graph_node   — 调用 graph.batch_trace 遍历 Neo4j BOM 图
+  2. enrich_mes_node    — 通过 MES 工单和物料批次数据丰富信息
+  3. analyze_impact_node — LLM 驱动的隔离范围、风险评分和处置措施分析
 """
 
 import json
@@ -24,11 +24,19 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 async def trace_graph_node(state: TraceState, config: RunnableConfig) -> dict:
-    """Call graph.batch_trace to traverse the production knowledge graph.
+    """调用 graph.batch_trace 在生产知识图谱中追踪物料批次。
 
-    Extracts the batch_number from state, queries the Neo4j graph via
-    ToolRegistry, and populates traced_nodes, impacted_work_orders,
-    affected_products, and related_defects.
+    从状态中提取批次号，通过 ToolRegistry 查询 Neo4j 图数据库，
+    填充 traced_nodes、impacted_work_orders、affected_products 和
+    related_defects。
+
+    Args:
+        state: 追溯工作流状态，包含 batch_number、max_depth 和 include_defects。
+        config: LangGraph 运行配置，包含 ToolExecutionContext。
+
+    Returns:
+        包含 traced_nodes、impacted_work_orders、affected_products、
+        related_defects 和 error 的字典。
     """
     batch_number = state.get("batch_number", "")
     max_depth = state.get("max_depth", 3)
@@ -90,11 +98,17 @@ async def trace_graph_node(state: TraceState, config: RunnableConfig) -> dict:
 # ---------------------------------------------------------------------------
 
 async def enrich_mes_node(state: TraceState, config: RunnableConfig) -> dict:
-    """Query MES for work order details and material batch information.
+    """查询 MES 获取工单详情和物料批次信息。
 
-    For each impacted work order discovered by trace_graph_node, call
-    mes.work_order_query. Also fetch material batch info for the original
-    batch number.
+    为 trace_graph_node 发现的每个受影响工单调用 mes.work_order_query，
+    同时获取原始批次的物料信息。
+
+    Args:
+        state: 追溯工作流状态，包含 batch_number 和 impacted_work_orders。
+        config: LangGraph 运行配置，包含 ToolExecutionContext。
+
+    Returns:
+        包含 mes_work_orders 和 material_info 的字典。
     """
     batch_number = state.get("batch_number", "")
     impacted_wos = state.get("impacted_work_orders", [])
@@ -152,8 +166,18 @@ async def enrich_mes_node(state: TraceState, config: RunnableConfig) -> dict:
 # ---------------------------------------------------------------------------
 
 async def analyze_impact_node(state: TraceState, config: RunnableConfig) -> dict:
-    """Use LLM to analyse trace results and produce containment scope, risk
-    score, and recommended actions.
+    """使用 LLM 分析追溯结果，生成隔离范围、风险评分和建议措施。
+
+    将图遍历结果、MES 数据和历史缺陷上下文输入 LLM，
+    生成全面的影响分析报告。
+
+    Args:
+        state: 追溯工作流状态，包含所有已收集的追溯数据。
+        config: LangGraph 运行配置，包含 llm_service 和 model_router。
+
+    Returns:
+        包含 containment_scope、impact_summary、risk_score、
+        recommended_actions 和 error 的字典。
     """
     llm_service = config["configurable"]["llm_service"]
     model_router = config["configurable"]["model_router"]
@@ -204,9 +228,12 @@ async def analyze_impact_node(state: TraceState, config: RunnableConfig) -> dict
 # ---------------------------------------------------------------------------
 
 def build_trace_graph() -> StateGraph:
-    """Construct the 3-node LangGraph workflow for batch traceability.
+    """构建 3 节点批次追溯 LangGraph 工作流图。
 
-    trace_graph_node -> enrich_mes_node -> analyze_impact_node -> END
+    工作流: trace_graph_node -> enrich_mes_node -> analyze_impact_node -> END
+
+    Returns:
+        已配置但未编译的 StateGraph 实例。
     """
     graph = StateGraph(TraceState)
 
@@ -227,7 +254,14 @@ def build_trace_graph() -> StateGraph:
 # ---------------------------------------------------------------------------
 
 def _extract_work_orders(traced_nodes: list[dict]) -> list[str]:
-    """Extract unique work order identifiers from traced graph nodes."""
+    """从追溯的图节点中提取唯一的工单标识符。
+
+    Args:
+        traced_nodes: 图遍历返回的节点列表。
+
+    Returns:
+        去重后的工单号列表。
+    """
     wo_set: set[str] = set()
     for node in traced_nodes:
         wo = node.get("work_order") or node.get("wo_number") or node.get("wo_id")
@@ -243,7 +277,14 @@ def _extract_work_orders(traced_nodes: list[dict]) -> list[str]:
 
 
 def _extract_products(traced_nodes: list[dict]) -> list[str]:
-    """Extract unique product identifiers / part numbers from traced graph nodes."""
+    """从追溯的图节点中提取唯一的产品标识符/零件号。
+
+    Args:
+        traced_nodes: 图遍历返回的节点列表。
+
+    Returns:
+        去重后的产品/零件号列表。
+    """
     product_set: set[str] = set()
     for node in traced_nodes:
         product = (
@@ -267,7 +308,14 @@ def _extract_products(traced_nodes: list[dict]) -> list[str]:
 
 
 def _parse_llm_json(raw_text: str) -> dict:
-    """Extract a JSON object from LLM output that may include markdown fences."""
+    """从可能包含 markdown 代码块的 LLM 输出中提取 JSON 对象。
+
+    Args:
+        raw_text: LLM 的原始文本输出。
+
+    Returns:
+        解析后的 JSON 字典。
+    """
     text = raw_text.strip()
 
     # Strip ```json ... ``` fences if present

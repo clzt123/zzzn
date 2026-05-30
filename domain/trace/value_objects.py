@@ -1,1 +1,5 @@
-"""domain/trace/value_objects.py"""
+"""domain/trace/value_objects.py — 追溯性领域值对象。
+
+本模块定义了追溯性领域中的不可变值对象。
+当前保留为空，后续可根据业务需求扩展如追溯路径、追溯深度限制等值对象。
+"""

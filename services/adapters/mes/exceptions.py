@@ -2,37 +2,49 @@
 
 
 class MESAdapterError(Exception):
-    """Base exception for all MES adapter failures."""
+    """MES 适配器异常基类，所有 MES 适配器失败异常的父类。
+
+    Attributes:
+        adapter_name: 发生异常的适配器名称。
+        factory_id: 发生异常的工厂标识符。
+    """
 
     def __init__(self, message: str, adapter_name: str = "", factory_id: str = ""):
+        """初始化 MES 适配器异常。
+
+        Args:
+            message: 异常描述消息。
+            adapter_name: 适配器名称。
+            factory_id: 工厂标识符。
+        """
         self.adapter_name = adapter_name
         self.factory_id = factory_id
         super().__init__(f"[{adapter_name}][{factory_id}] {message}")
 
 
 class MESConnectionError(MESAdapterError):
-    """Failed to connect to MES API (network, DNS, TLS)."""
+    """MES 连接异常，无法连接到 MES API（网络、DNS、TLS 错误）。"""
 
 
 class MESAuthenticationError(MESAdapterError):
-    """MES authentication failed (expired token, invalid credentials)."""
+    """MES 认证异常（令牌过期、无效凭证）。"""
 
 
 class MESTimeoutError(MESAdapterError):
-    """MES request exceeded timeout."""
+    """MES 请求超时异常。"""
 
 
 class MESCircuitBreakerOpenError(MESAdapterError):
-    """Circuit breaker is open — requests blocked to protect the system."""
+    """MES 熔断器打开异常，请求被阻止以保护系统。"""
 
 
 class MESDataMappingError(MESAdapterError):
-    """Failed to map MES raw data to DTO — schema mismatch or missing fields."""
+    """MES 数据映射异常，无法将原始数据映射到 DTO（模式不匹配或字段缺失）。"""
 
 
 class MESRateLimitError(MESAdapterError):
-    """MES API rate limit exceeded."""
+    """MES API 请求频率超限异常。"""
 
 
 class MESValidationError(MESAdapterError):
-    """MES returned data that fails validation against expected schema."""
+    """MES 数据校验异常，返回数据未通过预期模式的验证。"""

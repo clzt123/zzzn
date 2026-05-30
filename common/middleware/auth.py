@@ -25,7 +25,16 @@ class AuthMiddleware(BaseHTTPMiddleware):
     """
 
     async def dispatch(self, request: Request, call_next):
-        # Skip auth for public paths
+        """处理请求，对受保护路径执行 JWT Bearer 令牌验证。
+
+        Args:
+            request: Starlette 请求对象。
+            call_next: 下一个中间件或路由处理器的异步调用。
+
+        Returns:
+            认证成功时返回下游响应，失败时返回 401 JSON 响应。
+        """
+        # 跳过公共路径的认证
         path = request.url.path.rstrip("/")
         if path in PUBLIC_PATHS or path.startswith("/docs") or path.startswith("/redoc"):
             return await call_next(request)

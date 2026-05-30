@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 from models.base import Base
 
-# Import all models so they are registered on Base.metadata
+# 导入所有模型以便在Base.metadata上注册
 from models import (  # noqa: F401
     User, Defect, WorkOrder, CAPA, InspectionRecord,
     Equipment, Material, Batch, Product,
@@ -24,6 +24,11 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
+    """离线模式下运行数据库迁移。
+
+    在离线模式下，通过配置中的数据库URL生成SQL迁移脚本，
+    而不实际连接数据库。适用于生成迁移文件供DBA审查的场合。
+    """
     url = config.get_main_option("sqlalchemy.url")
     context.configure(
         url=url,
@@ -36,12 +41,21 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection):
+    """使用给定的数据库连接执行迁移。
+
+    Args:
+        connection: SQLAlchemy 数据库连接对象。
+    """
     context.configure(connection=connection, target_metadata=target_metadata)
     with context.begin_transaction():
         context.run_migrations()
 
 
 async def run_async_migrations() -> None:
+    """异步方式运行数据库迁移。
+
+    创建异步数据库引擎并在线执行迁移，适用于生产环境的异步数据库连接。
+    """
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
@@ -53,24 +67,28 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
+    """在线模式下运行数据库迁移。
+
+    通过 asyncio 启动异步迁移流程，连接实际数据库执行迁移。
+    """
     asyncio.run(run_async_migrations())
 
 
 def run_migrations() -> None:
-    """Run migrations in either offline or online mode."""
+    """以离线或在线模式运行迁移。"""
     if context.is_offline_mode():
         run_migrations_offline()
     else:
         run_migrations_online()
 
 
-# Run migrations when the env is loaded.
-# For revision --autogenerate, a database connection is required to compare
-# the current DB schema against model metadata. If no DB is available, the
-# autogenerate will still load metadata but the connection error is expected.
+# 当环境加载时运行迁移。
+# 对于 revision --autogenerate，需要数据库连接来比较
+# 当前数据库模式与模型元数据。如果没有数据库可用，
+# autogenerate 仍会加载元数据，但预期会出现连接错误。
 try:
     run_migrations()
 except ConnectionRefusedError:
-    # No database available -- this is expected during initial setup.
-    # The metadata is loaded above and available for autogenerate.
+    # 没有数据库可用 — 这在初始设置期间是预期的。
+    # 元数据已在上面加载，可用于 autogenerate。
     pass

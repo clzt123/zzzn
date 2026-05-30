@@ -1,4 +1,8 @@
-"""Prompts for the risk assessment workflow."""
+"""风险评估工作流的 LLM 提示词模板。
+
+包含风险评估和告警生成两个阶段的提示词，用于分析缺陷趋势、
+设备历史和 FMEA 知识，确定风险等级并生成结构化告警。
+"""
 
 RISK_ASSESSMENT_PROMPT = """\
 You are a Foxconn Process Quality Risk Analyst. Assess the production quality \

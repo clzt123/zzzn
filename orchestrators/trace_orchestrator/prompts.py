@@ -1,4 +1,8 @@
-"""orchestrators/trace_orchestrator/prompts.py — Trace analysis prompt templates"""
+"""追溯分析的 LLM 提示词模板。
+
+包含影响分析提示词，用于评估物料批次追溯结果，
+确定隔离范围、风险评分和处置措施。
+"""
 
 IMPACT_ANALYSIS_PROMPT = """\
 You are a Foxconn Process Quality Traceability Analyst. Analyse the material batch \

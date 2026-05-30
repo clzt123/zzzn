@@ -24,6 +24,15 @@ class FactoryMiddleware(BaseHTTPMiddleware):
     """
 
     async def dispatch(self, request: Request, call_next):
+        """处理请求，提取并验证 X-Factory-Id 请求头。
+
+        Args:
+            request: Starlette 请求对象。
+            call_next: 下一个中间件或路由处理器的异步调用。
+
+        Returns:
+            工厂ID有效时返回下游响应，无效时返回 400 JSON 响应。
+        """
         path = request.url.path.rstrip("/")
         if path in PUBLIC_PATHS or path.startswith("/docs") or path.startswith("/redoc"):
             return await call_next(request)

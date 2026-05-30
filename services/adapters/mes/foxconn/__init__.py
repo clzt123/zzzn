@@ -1,4 +1,4 @@
-"""adapters/mes/foxconn â?Foxconn MES real adapter (v1.0.0)
+"""
 
 Full httpx-based implementation with resilience patterns.
 All 11 MES protocol methods mapped to Foxconn MES API endpoints.

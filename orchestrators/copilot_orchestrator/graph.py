@@ -1,4 +1,8 @@
-"""orchestrators/copilot_orchestrator/graph.py â?CopilotOrchestrator LangGraph workflow"""
+"""CopilotOrchestrator LangGraph 工作流定义。
+
+定义了 Copilot 编排器的完整 LangGraph 图结构，包括意图检测、SQL/Cypher 查询执行、
+RAG 搜索、子代理调度、澄清追问和响应生成等节点，以及条件路由逻辑。
+"""
 
 import uuid
 from typing import Literal
@@ -23,10 +27,18 @@ from repositories.query_dsl.registry import QueryRegistry
 
 
 async def detect_intent_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Detect user intent and route to the appropriate handler.
+    """检测用户意图并路由到相应的处理器。
 
-    Reads user_message and user_roles from state, calls the LLM-based
-    intent detector, and writes the result back into state.
+    从状态中读取用户消息和角色，调用基于 LLM 的意图检测器，
+    并将检测结果写回状态。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 user_message 和 user_roles。
+        config: LangGraph 运行配置，包含 llm_service 等可配置项。
+
+    Returns:
+        包含 detected_intent、query_name、params、agent_name、confidence
+        和 requires_clarification 的字典。
     """
     user_message = state["user_message"]
     user_roles = state.get("user_roles", ["viewer"])
@@ -51,7 +63,18 @@ async def detect_intent_node(state: CopilotState, config: RunnableConfig) -> dic
 
 
 async def execute_sql_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Execute a pre-approved SQL query via QueryRegistry."""
+    """通过 QueryRegistry 执行预审批的 SQL 查询。
+
+    从状态中获取查询名称和参数，通过 QueryRegistry 获取 SQL 模板，
+    替换参数后返回执行结果。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 query_name 和 params。
+        config: LangGraph 运行配置。
+
+    Returns:
+        包含 query_result 或 error 信息的字典。
+    """
     query_name = state.get("query_name")
     params = state.get("params") or {}
     ctx = config.get("configurable", {})
@@ -84,10 +107,16 @@ async def execute_sql_node(state: CopilotState, config: RunnableConfig) -> dict:
 
 
 async def execute_cypher_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Execute a pre-approved Cypher query via QueryRegistry.
+    """通过 QueryRegistry 执行预审批的 Cypher 图查询。
 
-    This is a placeholder that renders the template locally. In production,
-    this node would delegate to the graph query executor tool.
+    当前为占位实现，在本地渲染模板。生产环境中此节点将委托给图查询执行工具。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 query_name 和 params。
+        config: LangGraph 运行配置。
+
+    Returns:
+        包含 query_result 或 error 信息的字典。
     """
     query_name = state.get("query_name")
     params = state.get("params") or {}
@@ -119,10 +148,16 @@ async def execute_cypher_node(state: CopilotState, config: RunnableConfig) -> di
 
 
 async def execute_rag_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Search the knowledge base for quality documentation.
+    """从知识库中检索质量文档。
 
-    Placeholder that returns a structured result. In production this would
-    call the RAG retriever / Milvus repository.
+    占位实现，返回结构化的检索结果。生产环境中将调用 RAG 检索器 / Milvus 仓库。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 user_message。
+        config: LangGraph 运行配置。
+
+    Returns:
+        包含 rag_results 和 citations 的字典。
     """
     user_message = state["user_message"]
     rag_results = [
@@ -139,10 +174,16 @@ async def execute_rag_node(state: CopilotState, config: RunnableConfig) -> dict:
 
 
 async def execute_agent_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Delegate to a sub-orchestrator (RCA, Risk, Trace, Report).
+    """委托给子编排器（RCA、Risk、Trace、Report）。
 
-    Placeholder that forwards the task to the appropriate orchestrator.
-    In production this would instantiate and run the target orchestrator.
+    占位实现，将任务转发到相应的编排器。生产环境中将实例化并运行目标编排器。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 agent_name 和 user_message。
+        config: LangGraph 运行配置。
+
+    Returns:
+        包含 agent_result 和 citations 的字典。
     """
     agent_name = state.get("agent_name", "general")
     user_message = state["user_message"]
@@ -159,7 +200,17 @@ async def execute_agent_node(state: CopilotState, config: RunnableConfig) -> dic
 
 
 async def ask_clarification_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Ask the user a clarifying question when intent is ambiguous."""
+    """当意图模糊时向用户提出澄清问题。
+
+    使用 LLM 根据用户消息生成友好的追问问题，帮助明确用户需求。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 user_message。
+        config: LangGraph 运行配置，包含 llm_service。
+
+    Returns:
+        包含 response_message、requires_clarification 和 data 的字典。
+    """
     user_message = state["user_message"]
     ctx = config.get("configurable", {})
     llm_service = ctx.get("llm_service")
@@ -183,7 +234,18 @@ async def ask_clarification_node(state: CopilotState, config: RunnableConfig) ->
 
 
 async def generate_response_node(state: CopilotState, config: RunnableConfig) -> dict:
-    """Generate the final CopilotChatResponse from gathered results."""
+    """根据收集的结果生成最终的 CopilotChatResponse。
+
+    根据检测到的意图类型（查询结果、RAG 检索、代理任务或通用问答），
+    通过 LLM 生成格式化的最终响应。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含各类执行结果。
+        config: LangGraph 运行配置，包含 llm_service 和上下文信息。
+
+    Returns:
+        包含 response_message、data、citations 和 sources 的字典。
+    """
     ctx = config.get("configurable", {})
     llm_service = ctx.get("llm_service")
     user_message = state["user_message"]
@@ -239,7 +301,15 @@ async def generate_response_node(state: CopilotState, config: RunnableConfig) ->
 
 
 def route_by_intent(state: CopilotState) -> str:
-    """Map detected_intent to the next node name."""
+    """根据检测到的意图路由到下一个节点。
+
+    Args:
+        state: Copilot 编排器的共享状态，包含 detected_intent 字段。
+
+    Returns:
+        下一个节点的名称字符串（如 "execute_sql"、"execute_rag" 等）。
+        默认返回 "generate_response"。
+    """
     intent = state.get("detected_intent", "general_qa")
 
     routes: dict[str, str] = {
@@ -259,12 +329,9 @@ def route_by_intent(state: CopilotState) -> str:
 
 
 def build_copilot_graph() -> StateGraph:
-    """Construct the full CopilotOrchestrator LangGraph workflow.
+    """构建完整的 CopilotOrchestrator LangGraph 工作流图。
 
-    Returns:
-        A compiled StateGraph instance ready for ainvoke / astream_events.
-
-    Graph topology:
+    图拓扑结构:
 
         detect_intent
              |
@@ -275,6 +342,9 @@ def build_copilot_graph() -> StateGraph:
                generate_response
                      |
                     END
+
+    Returns:
+        已配置但未编译的 StateGraph 实例，可供 ainvoke / astream_events 使用。
     """
     graph = StateGraph(CopilotState)
 

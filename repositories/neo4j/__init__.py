@@ -1,1 +1,5 @@
-"""repositories.neo4j package"""
+"""repositories.neo4j 包 -- Neo4j 图数据库仓储层。
+
+提供基于 Neo4j 异步驱动的图数据库访问接口，
+包括图查询基础仓储、缺陷图谱、追溯图谱和风险图谱的数据访问。
+"""

@@ -1,4 +1,9 @@
-"""orchestrators/rca_orchestrator/graph.py — RCA workflow graph with 4 nodes"""
+"""RCA 根因分析工作流图定义。
+
+定义了 RCA 编排器的完整 LangGraph 工作流，包含四个节点：
+缺陷标准化、并行上下文检索、5-Why 深度推理和结构化综合输出。
+"""
+
 import asyncio
 import json
 
@@ -15,7 +20,18 @@ from tools.registry import ToolRegistry
 
 
 async def normalize_defect_node(state: RCAState, config: RunnableConfig) -> dict:
-    """Normalize defect code and symptom into standardized defect type using LLM."""
+    """使用 LLM 将缺陷代码和症状标准化为统一的缺陷类别。
+
+    将原始缺陷描述映射到标准化的工业缺陷分类（如 bridging、open_circuit 等），
+    并提供置信度和分类推理。
+
+    Args:
+        state: RCA 工作流状态，包含 defect_code、symptom 和 station。
+        config: LangGraph 运行配置，包含 llm_service。
+
+    Returns:
+        包含 normalized_defect 的字典，其中包含 standardized_type、confidence 和 reasoning。
+    """
     llm = config["configurable"]["llm_service"]
     prompt = NORMALIZE_PROMPT.format(
         defect_code=state.get("defect_code", ""),
@@ -44,7 +60,18 @@ async def normalize_defect_node(state: RCAState, config: RunnableConfig) -> dict
 
 
 async def retrieve_context_node(state: RCAState, config: RunnableConfig) -> dict:
-    """Parallel context retrieval from Graph, RAG, SQL, and MES sources."""
+    """从多个数据源并行检索上下文信息。
+
+    同时从图数据库（相似缺陷 + 设备风险）、RAG 知识库（FMEA）、
+    SQL 统计和 MES 系统获取数据，为后续推理提供全面的上下文。
+
+    Args:
+        state: RCA 工作流状态，包含缺陷、工位、物料批次、设备等信息。
+        config: LangGraph 运行配置，包含 ToolExecutionContext。
+
+    Returns:
+        包含 graph_context、rag_context、sql_context 和 mes_context 的字典。
+    """
     ctx = config["configurable"]["context"]
     defect_type = state.get("defect_code", "")
     station = state.get("station", "")
@@ -135,7 +162,18 @@ async def retrieve_context_node(state: RCAState, config: RunnableConfig) -> dict
 
 
 async def reasoning_node(state: RCAState, config: RunnableConfig) -> dict:
-    """5-Why deep reasoning using the reasoning model."""
+    """使用推理模型执行 5-Why 深度根因分析。
+
+    将所有检索到的上下文数据（图数据、RAG、SQL、MES）输入推理模型，
+    按 5-Why 方法逐步推断根本原因。
+
+    Args:
+        state: RCA 工作流状态，包含所有上下文和缺陷信息。
+        config: LangGraph 运行配置，包含 llm_service。
+
+    Returns:
+        包含 reasoning_result（LLM 推理文本输出）的字典。
+    """
     llm = config["configurable"]["llm_service"]
     prompt = REASONING_PROMPT.format(
         defect_code=state.get("defect_code", ""),
@@ -163,7 +201,19 @@ async def reasoning_node(state: RCAState, config: RunnableConfig) -> dict:
 
 
 async def synthesize_node(state: RCAState, config: RunnableConfig) -> dict:
-    """Synthesize structured output from reasoning result into RCAAnalyzeResponse schema."""
+    """将推理结果综合为结构化的 RCAAnalyzeResponse 输出。
+
+    使用 PydanticOutputParser 将 5-Why 推理文本解析为结构化的根因分析报告，
+    包含根因列表、置信度、相似案例、CAPA 建议和风险等级。
+
+    Args:
+        state: RCA 工作流状态，包含 reasoning_result。
+        config: LangGraph 运行配置，包含 llm_service。
+
+    Returns:
+        包含 root_causes、confidence、similar_cases、recommended_capa、
+        risk_level、citations 和 requires_human_review 的字典。
+    """
     from langchain_core.output_parsers import PydanticOutputParser
     from schemas.rca import RCAAnalyzeResponse
 
@@ -214,14 +264,24 @@ async def synthesize_node(state: RCAState, config: RunnableConfig) -> dict:
 
 
 def _empty_task():
-    """Return an already-resolved empty future for conditional parallel awaits."""
+    """返回一个已完成的空 Future，用于条件并行等待。
+
+    当不需要执行某个检索任务时（例如缺少必要的输入字段），
+    返回此空 Future 以保持 asyncio.gather 参数数量一致。
+
+    Returns:
+        已解析的空列表的 asyncio.Future。
+    """
     return asyncio.ensure_future(asyncio.sleep(0, result=[]))
 
 
 def build_rca_graph() -> StateGraph:
-    """Build the RCA workflow graph.
+    """构建 RCA 根因分析工作流图。
 
-    Pipeline: normalize -> retrieve_context -> reasoning -> synthesize
+    流水线顺序: normalize -> retrieve_context -> reasoning -> synthesize
+
+    Returns:
+        已配置但未编译的 StateGraph 实例。
     """
     graph = StateGraph(RCAState)
 

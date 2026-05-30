@@ -1,4 +1,4 @@
-"""FastAPI application factory"""
+"""FastAPI 应用工厂"""
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,23 +7,22 @@ from configs.settings import settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application lifespan — setup and teardown."""
-    # Setup on startup
+    """应用生命周期 — 设置和清理。"""
+    # 启动时设置
     try:
         from tools import register_all_tools
         register_all_tools()
     except Exception:
-        pass  # Tools may already be registered from test fixtures
+        pass  # 工具可能已从测试 fixture 注册
     yield
-    # Cleanup on shutdown
+    # 关闭时清理
 
 
 def create_app() -> FastAPI:
-    """Build and configure the FastAPI application.
+    """构建并配置 FastAPI 应用。
 
-    Returns a fully wired FastAPI app with middleware, routers, and
-    exception handlers. This factory pattern allows tests to create
-    a fresh app without side effects.
+    返回一个完全配置好的 FastAPI 应用，包含中间件、路由和
+    异常处理器。此工厂模式允许测试创建一个全新的应用而无副作用。
     """
     app = FastAPI(
         title=settings.APP_NAME,
@@ -58,6 +57,15 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(QualityPlatformException)
     async def quality_exception_handler(request, exc: QualityPlatformException):
+        """全局异常处理器：将业务异常 QualityPlatformException 转换为 JSON 响应。
+
+        Args:
+            request: 当前 HTTP 请求对象。
+            exc: 被捕获的业务异常实例。
+
+        Returns:
+            JSONResponse: 包含错误码、错误消息和详情的 JSON 响应，HTTP 状态码为 400。
+        """
         from fastapi.responses import JSONResponse
         return JSONResponse(
             status_code=400,
@@ -73,6 +81,15 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(401)
     async def auth_exception_handler(request, exc):
+        """HTTP 401 异常处理器：将认证失败转换为标准 JSON 响应。
+
+        Args:
+            request: 当前 HTTP 请求对象。
+            exc: 被捕获的认证异常实例。
+
+        Returns:
+            JSONResponse: 包含 "UNAUTHORIZED" 错误码的 JSON 响应，HTTP 状态码为 401。
+        """
         from fastapi.responses import JSONResponse
         return JSONResponse(
             status_code=401,
@@ -101,6 +118,13 @@ def create_app() -> FastAPI:
     # ---- Health check ----
     @app.get("/health")
     async def health():
+        """健康检查端点。
+
+        返回服务状态和版本号，用于负载均衡器或 Kubernetes 探活。
+
+        Returns:
+            dict: 包含 status 和 version 字段的字典。
+        """
         return {"status": "ok", "version": settings.APP_VERSION}
 
     return app

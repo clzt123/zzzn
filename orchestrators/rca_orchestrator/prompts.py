@@ -1,4 +1,7 @@
-"""orchestrators/rca_orchestrator/prompts.py — RCA prompt templates"""
+"""RCA 根因分析的 LLM 提示词模板。
+
+包含缺陷标准化、5-Why 推理和结果综合三个阶段的提示词模板。
+"""
 
 NORMALIZE_PROMPT = """You are a process quality engineer. Standardize the following defect description into a normalized industrial defect category.
 

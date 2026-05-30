@@ -1,4 +1,8 @@
-"""prompts/loader.py — load and resolve versioned prompt templates"""
+"""提示词加载器模块。
+
+从 YAML 文件中加载并解析版本化的提示词模板，支持按名称和版本号检索。
+"""
+
 from __future__ import annotations
 
 import os
@@ -12,14 +16,18 @@ _cache: dict[str, dict] = {}
 
 
 def load_prompt_set(name: str, version: str | None = None) -> dict[str, str]:
-    """Load a prompt set from YAML, optionally selecting a specific version.
+    """从 YAML 文件中加载提示词集，可选择指定版本。
 
     Args:
-        name: Prompt set name (e.g. "rca", "risk", "report", "copilot")
-        version: Specific version tag, or None for the latest/default
+        name: 提示词集名称（如 "rca"、"risk"、"report"、"copilot"）。
+        version: 具体版本标签，为 None 时使用最新/默认版本。
 
     Returns:
-        Dict mapping prompt key names to template strings.
+        映射提示词键名到模板字符串的字典。
+
+    Raises:
+        FileNotFoundError: 指定的提示词集文件不存在。
+        ValueError: YAML 文件中没有定义任何版本。
     """
     cache_key = f"{name}:{version or 'latest'}"
     if cache_key in _cache:
@@ -49,7 +57,19 @@ def load_prompt_set(name: str, version: str | None = None) -> dict[str, str]:
 
 
 def get_prompt(name: str, key: str, version: str | None = None) -> str:
-    """Get a single prompt template by name and key."""
+    """根据名称和键获取单个提示词模板。
+
+    Args:
+        name: 提示词集名称。
+        key: 提示词键名。
+        version: 具体版本标签，为 None 时使用最新版本。
+
+    Returns:
+        提示词模板字符串。
+
+    Raises:
+        KeyError: 指定的提示词键在集合中不存在。
+    """
     prompts = load_prompt_set(name, version)
     if key not in prompts:
         available = list(prompts.keys())
@@ -58,7 +78,11 @@ def get_prompt(name: str, key: str, version: str | None = None) -> str:
 
 
 def list_prompt_sets() -> list[str]:
-    """List all available prompt sets."""
+    """列出所有可用的提示词集。
+
+    Returns:
+        排序后的提示词集名称列表。
+    """
     sets = []
     for f in _PROMPT_DIR.glob("*_prompts.yaml"):
         sets.append(f.stem.replace("_prompts", ""))
@@ -66,5 +90,5 @@ def list_prompt_sets() -> list[str]:
 
 
 def clear_cache() -> None:
-    """Clear the prompt cache (useful for testing and hot-reload)."""
+    """清除提示词缓存（用于测试和热重载场景）。"""
     _cache.clear()

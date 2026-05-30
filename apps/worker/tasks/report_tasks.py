@@ -22,8 +22,8 @@ def generate_report_async(self, report_type: str, factory_id: str, params: dict)
         extra={"report_type": report_type, "factory_id": factory_id, "task_id": self.request.id},
     )
     try:
-        # Phase 7 wiring: instantiate orchestrator, generate report
-        # For now, return placeholder result
+        # 第7阶段接线：实例化编排器，生成报告
+        # 目前返回占位符结果
         result = {
             "status": "completed",
             "report_type": report_type,
